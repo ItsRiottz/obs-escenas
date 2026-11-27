@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<!-- saved from url=(0100)https://elements.meldstudio.co/974a456e7a6744ad85fcc4e8b2315cd9/j4kzrdympd1dpgg6/vice-city-goal.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <title>GTA 6 — Metas del directo con minimapa de cristal esmerilado</title>
+  <script src="./GTA 6 Minimap Frosted Milk Glass Stream Goal_files/firehose.js.descarga"></script>
+  <!-- Google Fonts & CDN Fonts for GTA 6 Typography -->
+  <link href="./GTA 6 Minimap Frosted Milk Glass Stream Goal_files/pricedown" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/">
+  <link href="./GTA 6 Minimap Frosted Milk Glass Stream Goal_files/css2" rel="stylesheet">
+
+  <style>
+    /* DESIGN
+       subject:  GTA 6 Minimap HUD Frosted-Milk Glass Stream Goal (SUBS, BITS, FOLLOWERS)
+       words:    "SUSCRIPCIONES", "BITS", "SEGUIDORES", "¡MISIÓN SUPERADA!", "Meta de suscripciones cumplida", numbers, telemetry labels
+       object:   Borderless frosted-milk glass pill card with hot-pink GPS waypoint line & player arrow pip
+       ground:   100% transparent body, airy frosted-milk glass rgba(255, 255, 255, 0.20) with blur(18px) saturate(130%)
+       color:    Crisp White #FFFFFF with thin black stroke, GTA 6 GPS Hot-Pink #FF4D94, Player Pip #111111, Sunset Gold #FFB86C
+       type:     'Pricedown' display (32px, white with 1.5px black stroke) + 'Rajdhani' clean telemetry (13px) + 'Alex Brush' celebration (Title Case)
+       size:     width 100vw, height 100vh; scales smoothly using fluid cqi / cqh units
+       motion:   Vertical slide/fade cycle (15s default), smart interrupt with 8s pause, dramatic 7s mission passed celebration
+    */
+
+    @font-face {
+      font-family: 'Rage Italic Custom';
+      src: local('Rage Italic'), local('Rage'), local('Brush Script MT');
+      font-style: italic;
+    }
+
+    :root {
+      --gta6-glass-bg: rgba(145, 158, 168, 0.24);
+      --gta6-pink: #FF5C9E;
+      --gta6-pink-glow: rgba(255, 92, 158, 0.65);
+      --gta6-track: rgba(20, 24, 28, 0.30);
+      --gta6-dark-pip: #141414;
+      --font-pricedown: 'Pricedown', 'Impact', sans-serif;
+      --font-rage: 'Rage Italic Custom', 'Alex Brush', cursive;
+      --font-telemetry: 'Rajdhani', 'Barlow Condensed', -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 1. Make the Outer Wrapper 100% Invisible:
+       html, body, and every parent wrapper outside the white-bordered card have
+       background: transparent !important; backdrop-filter: none !important;
+       -webkit-backdrop-filter: none !important; box-shadow: none !important;
+       border: none !important; filter: none !important; -webkit-filter: none !important;
+       so nothing renders outside the thin white rounded border */
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+      border: none !important;
+      outline: none !important;
+      filter: none !important;
+      -webkit-filter: none !important;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #app-viewport {
+      width: 100%;
+      height: calc(100% - 8vh);
+      margin-bottom: 8vh;
+      container-type: size;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+      border: none !important;
+      outline: none !important;
+      filter: none !important;
+      -webkit-filter: none !important;
+      position: relative;
+      overflow: visible;
+    }
+
+    /* 1. GTA 6 Minimap Glass & Depth */
+    .gta6-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--gta6-glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      filter: none !important;
+      padding: 8vh 4vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: visible;
+      transition: background 0.45s ease, border-color 0.45s ease;
+    }
+
+    /* 6-Star Police Chase Glass Flash: smoothly alternate between translucent police blue and crimson red */
+    .gta6-card.police-flash {
+      border-color: rgba(255, 255, 255, 0.55);
+      animation: policeFlash 0.65s ease-in-out infinite alternate;
+    }
+
+    @keyframes policeFlash {
+      0% {
+        background: rgba(22, 68, 142, 0.44);
+      }
+      100% {
+        background: rgba(152, 36, 46, 0.44);
+      }
+    }
+
+    /* Animated Dynamic Goal Content Wrapper for smooth opacity fade (NO transform) */
+    .dynamic-goal-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      width: 100%;
+      transition: opacity 0.25s ease;
+      opacity: 1;
+      transform: none !important;
+    }
+
+    .dynamic-goal-content.fade-out {
+      opacity: 0;
+    }
+
+    /* 2. Crisp GTA 6 GPS Typography (White with Thin Black Stroke):
+       Top row: font-size 18vh (6.2vw) in 'Pricedown', white (#FFFFFF) with 1.6px black stroke */
+    .hud-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      line-height: 1;
+      z-index: 2;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 1.6vw;
+    }
+
+    .goal-icon-inline {
+      width: 21vh;
+      height: 21vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+    }
+
+    .goal-icon-inline svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .goal-title-text {
+      font-family: var(--font-pricedown);
+      font-size: clamp(22px, 21vh, 7.2vw);
+      color: #FFFFFF;
+      letter-spacing: 0.25vw;
+      text-transform: uppercase;
+      -webkit-text-stroke: 1.8px rgba(0, 0, 0, 0.85);
+      paint-order: stroke fill;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+      line-height: 1;
+    }
+
+    .counter-group {
+      display: flex;
+      align-items: center;
+      gap: 1.2vw;
+      position: relative;
+    }
+
+    /* Floating delta badge */
+    .delta-badge {
+      font-family: var(--font-telemetry);
+      font-size: clamp(13px, 12.5vh, 4.2vw);
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #FFFFFF;
+      background: rgba(17, 17, 17, 0.85);
+      border: 1px solid var(--gta6-pink);
+      padding: 1px 1.2vw;
+      border-radius: 99px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateX(8px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .delta-badge.active {
+      opacity: 1;
+      transform: translateX(0);
+      animation: deltaSlide 1.3s forwards ease-out;
+    }
+
+    @keyframes deltaSlide {
+      0% { opacity: 0; transform: translateY(4px) scale(0.9); }
+      15% { opacity: 1; transform: translateY(0) scale(1.05); }
+      75% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-8px) scale(0.95); }
+    }
+
+    .counter-text {
+      font-family: var(--font-pricedown);
+      font-size: clamp(22px, 21vh, 7.2vw);
+      color: #FFFFFF;
+      letter-spacing: 0.2vw;
+      -webkit-text-stroke: 1.8px rgba(0, 0, 0, 0.85);
+      paint-order: stroke fill;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+      line-height: 1;
+    }
+
+    /* 2. Luminous GTA 6 Pink Route & Crisp Badges:
+       Progress bar track in subtle translucent slate (rgba(20, 24, 28, 0.30)) with a thin white highlight border (1px solid rgba(255, 255, 255, 0.22)).
+       Hot-pink fill (#FF5C9E) with bright inner core and soft pink glow (box-shadow: 0 0 12px rgba(255, 92, 158, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.6)). */
+    .hud-bar-wrapper {
+      width: 100%;
+      height: 4.5vh;
+      background: var(--gta6-track);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 99px;
+      position: relative;
+      overflow: visible;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+      z-index: 2;
+    }
+
+    .hud-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gta6-pink);
+      border-radius: 99px;
+      box-shadow: 0 0 12px var(--gta6-pink-glow), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+      transition: width 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
+      position: relative;
+    }
+
+    /* Circular black-and-white directional pip (10vh circle #141414 with crisp 1.5px solid rgba(255, 255, 255, 0.65) ring) */
+    .player-pip {
+      position: absolute;
+      top: 50%;
+      right: calc(-5vh);
+      transform: translateY(-50%);
+      width: 10vh;
+      height: 10vh;
+      background: var(--gta6-dark-pip);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6), 0 0 8px rgba(255, 92, 158, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .player-pip svg {
+      width: 4.5vh;
+      height: 4.5vh;
+      fill: #FFFFFF;
+      transform: rotate(90deg); /* points forward along the route */
+    }
+
+    /* 2. Clean Bottom-Left LATEST Row:
+       LATEST: USERNAME aligned along the bottom-left inside the card at bold 12vh size */
+    .hud-bottom-row {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      line-height: 1;
+      z-index: 2;
+    }
+
+    .telemetry-tag {
+      font-family: var(--font-telemetry);
+      font-size: clamp(15px, 12vh, 4.4vw);
+      font-weight: 700;
+      letter-spacing: 0.25vw;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      gap: 1vw;
+      max-width: 55%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .telemetry-prefix {
+      color: #FFFFFF;
+      opacity: 0.9;
+      font-weight: 700;
+    }
+
+    .telemetry-val {
+      color: #FFFFFF;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* 1. Authentic Bare GTA 6 Wanted Stars (No Circular Badges):
+       Anchored permanently at position: absolute; bottom: -6.5vh; right: 4vw; transform: none !important;
+       6 bare 5-pointed SVG stars filling left-to-right (width: 13vh; height: 13vh; gap: 0.8vw). */
+    .wanted-stars {
+      position: absolute;
+      bottom: -6.5vh;
+      right: 4vw;
+      transform: none !important;
+      display: flex;
+      align-items: center;
+      gap: 0.8vw;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .wanted-star-item {
+      width: 13vh;
+      height: 13vh;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wanted-star-item svg {
+      width: 100%;
+      height: 100%;
+      fill: rgba(42, 42, 46, 0.82);
+      stroke: none;
+      filter: none;
+      transition: fill 0.2s ease, stroke 0.2s ease, filter 0.2s ease;
+    }
+
+    /* Earned Star: Pure white fill with bold, sharp black outline and tight downward drop-shadow */
+    .wanted-star-item.active svg {
+      fill: #FFFFFF;
+      stroke: #111111;
+      stroke-width: 3px;
+      paint-order: stroke fill;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+    }
+
+    /* 4. Celebration: Transparent Container Over Flashing Glass Card */
+    .mission-passed-banner {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      width: 92%;
+      left: 4%;
+      right: 4%;
+      text-align: center;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.98);
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .mission-passed-banner.show {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .banner-passed-title {
+      font-family: var(--font-pricedown);
+      font-size: 11.5vw !important;
+      color: #FFFFFF;
+      letter-spacing: 0.25vw;
+      line-height: 1.0;
+      -webkit-text-stroke: 2px rgba(0, 0, 0, 0.9);
+      paint-order: stroke fill;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      text-transform: uppercase;
+      white-space: nowrap;
+      display: block;
+      width: 100%;
+      text-align: center;
+    }
+
+    .banner-passed-sub {
+      font-family: var(--font-rage);
+      font-size: 8.5vw !important;
+      color: #FFFFFF;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95), 0 0 2px #000;
+      line-height: 1.1;
+      margin-top: 2vh;
+      text-align: center;
+      white-space: nowrap;
+      display: block;
+      width: 100%;
+    }
+
+    /* Subtle Gear Icon in Top-Right Corner (Hidden unless mouse hovers over the widget) */
+    .gear-mini-trigger {
+      position: absolute;
+      top: 6px;
+      right: clamp(8px, 2.2cqi, 14px);
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(17, 17, 17, 0.75);
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      cursor: pointer;
+      opacity: 0;
+      z-index: 15;
+      transition: opacity 0.2s ease, background 0.15s ease, transform 0.2s ease;
+    }
+
+    #app-viewport:hover .gear-mini-trigger {
+      opacity: 1;
+    }
+
+    .gear-mini-trigger:hover {
+      background: var(--gta6-pink);
+      border-color: var(--gta6-pink);
+      transform: rotate(30deg);
+    }
+
+    .gear-mini-trigger svg {
+      width: 12px;
+      height: 12px;
+      fill: currentColor;
+    }
+
+    /* Clean Dark-Glass Settings Panel Overlay (Full Container Modal with Width-Relative vw Sizing) */
+    .hud-settings-panel {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(18, 20, 24, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 18px;
+      padding: 2vw 2.5vw;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 9999;
+      overflow-y: auto;
+      box-sizing: border-box;
+      color: #E2E8F0;
+      font-family: var(--font-telemetry);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+    }
+
+    .hud-settings-panel.open {
+      display: flex;
+    }
+
+    .panel-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 0.8vw;
+      margin-bottom: 0.5vw;
+    }
+
+    .panel-title {
+      font-family: var(--font-pricedown);
+      font-size: 2.8vw !important;
+      font-weight: 700;
+      letter-spacing: 0.1vw;
+      color: #FFFFFF;
+      -webkit-text-stroke: 1px rgba(0, 0, 0, 0.85);
+      paint-order: stroke fill;
+      line-height: 1;
+    }
+
+    .close-panel-btn {
+      background: transparent;
+      border: none;
+      color: #94A3B8;
+      font-size: 3vw !important;
+      cursor: pointer;
+      padding: 0 0.8vw;
+      font-weight: 700;
+      line-height: 1;
+      transition: color 0.15s ease;
+    }
+    .close-panel-btn:hover { color: var(--gta6-pink); }
+
+    .panel-goals-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.5vw;
+      margin: auto 0;
+      flex-grow: 1;
+      align-content: center;
+    }
+
+    .goal-column-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 0.8vw;
+      padding: 1.2vw 1.5vw;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8vw;
+    }
+
+    .goal-col-title {
+      font-weight: 700;
+      font-size: 2.4vw !important;
+      letter-spacing: 0.08vw;
+      display: flex;
+      align-items: center;
+      gap: 0.6vw;
+      color: #FFFFFF;
+      line-height: 1.1;
+    }
+
+    .input-pair {
+      display: flex;
+      align-items: center;
+      gap: 0.8vw;
+    }
+
+    .input-pair label {
+      font-size: 2vw !important;
+      color: #CBD5E1;
+      width: 4.5vw;
+      text-transform: uppercase;
+      font-weight: 700;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .input-pair input {
+      width: 100%;
+      background: #101018;
+      border: 1px solid #475569;
+      color: #FFFFFF;
+      font-size: 2.2vw !important;
+      font-family: var(--font-telemetry);
+      font-weight: 700;
+      padding: 1vw 1.4vw !important;
+      border-radius: 0.5vw;
+      outline: none;
+      box-sizing: border-box;
+      line-height: 1.2;
+      transition: border-color 0.15s ease;
+    }
+    .input-pair input:focus { border-color: var(--gta6-pink); }
+
+    .panel-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1.5px solid rgba(255, 255, 255, 0.12);
+      padding-top: 1vw;
+      margin-top: 0.5vw;
+      gap: 1.5vw;
+      flex-wrap: wrap;
+    }
+
+    .footer-left-controls {
+      display: flex;
+      align-items: center;
+      gap: 1.5vw;
+      flex-wrap: wrap;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.6vw;
+      font-size: 2vw !important;
+      font-weight: 700;
+      cursor: pointer;
+      color: #E2E8F0;
+      line-height: 1;
+    }
+
+    .lock-select {
+      background: #101018;
+      border: 1px solid #475569;
+      color: #FFFFFF;
+      font-size: 2.2vw !important;
+      font-family: var(--font-telemetry);
+      font-weight: 700;
+      padding: 1vw 1.4vw !important;
+      border-radius: 0.5vw;
+      outline: none;
+      line-height: 1;
+    }
+
+    .slider-box {
+      display: flex;
+      align-items: center;
+      gap: 0.8vw;
+      font-size: 2vw !important;
+      color: #CBD5E1;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .slider-box input[type="range"] {
+      width: 8vw;
+      height: 0.6vw;
+      accent-color: var(--gta6-pink);
+      cursor: pointer;
+    }
+
+    .btn-apply-save {
+      background: var(--gta6-pink);
+      color: #FFFFFF;
+      border: none;
+      padding: 1.2vw 2vw !important;
+      border-radius: 99px;
+      font-family: var(--font-telemetry);
+      font-size: 2vw !important;
+      font-weight: 700;
+      letter-spacing: 0.08vw;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      transition: filter 0.15s ease;
+      white-space: nowrap;
+      line-height: 1;
+    }
+    .btn-apply-save:hover {
+      filter: brightness(1.15);
+    }
+  /* Ajustes de espacio para los textos en español. */
+    .goal-title-text { font-size: clamp(16px, 15vh, 4.3vw); letter-spacing: 0.1vw; }
+    .banner-passed-title { font-size: 9vw !important; }
+    .banner-passed-sub { font-size: 6vw !important; }
+    .input-pair label { width: 7.5vw; }
+    .input-pair input { min-width: 0; }
+    .goal-col-title { font-size: 2.1vw !important; }
+  </style>
+</head>
+<body>
+  <div id="app-viewport">
+    
+    <!-- Borderless Frosted-Milk Glass Card -->
+    <div class="gta6-card" id="gta6Card">
+      
+      <!-- Subtle Gear Icon Trigger (Visible on hover only) -->
+      <button class="gear-mini-trigger" id="gearTrigger" title="Ajustes de metas del minimapa">
+        <svg viewBox="0 0 24 24">
+          <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"></path>
+        </svg>
+      </button>
+
+      <!-- Dynamic Rotating Content Container (Animates slide & fade) -->
+      <div class="dynamic-goal-content" id="goalContentContainer">
+        
+        <!-- Top Row: Icon + Title on Left, Counter on Right (White with Thin Black Stroke) -->
+        <div class="hud-top-row">
+          <div class="title-group">
+            <div class="goal-icon-inline" id="goalIconInline">
+        <svg viewBox="0 0 24 24">
+          <polygon points="12,2 21,9 12,22 3,9" fill="#FFFFFF" stroke="#000" stroke-width="1.2" paint-order="stroke fill"></polygon>
+          <polyline points="3,9 12,13 21,9" fill="none" stroke="#000" stroke-width="1.2"></polyline>
+          <line x1="12" y1="2" x2="12" y2="22" stroke="#000" stroke-width="1.2"></line>
+        </svg>
+      </div>
+            <div class="goal-title-text" id="goalTitleText">BITS</div>
+          </div>
+
+          <div class="counter-group">
+            <span class="delta-badge" id="deltaBadge">+1</span>
+            <span class="counter-text" id="counterText">1500 / 5000</span>
+          </div>
+        </div>
+
+        <!-- Middle Row: Hot-Pink GPS Route Progress Bar with Player Arrow Pip -->
+        <div class="hud-bar-wrapper">
+          <div class="hud-bar-fill" id="hudBarFill" style="width: 30%;">
+            <!-- Player Arrow Pip at the tip of the filled bar -->
+            <div class="player-pip">
+              <svg viewBox="0 0 24 24">
+                <polygon points="12,3 22,21 12,17 2,21"></polygon>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row: LATEST: USERNAME -->
+        <div class="hud-bottom-row">
+          <div class="telemetry-tag" id="telemetryTag">
+            <span class="telemetry-prefix">ÚLTIMO:</span>
+            <span class="telemetry-val" id="telemetryVal">TOMMY_VERCETTI</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Static 6 Wanted Stars: Positioned Permanently on Card Border (Outside Sliding Content) -->
+      <div class="wanted-stars" id="starsCluster">
+        <div class="wanted-star-item active"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9 17,14 19,21 12,17 5,21 7,14 2,9 9,9"></polygon></svg></div>
+        <div class="wanted-star-item"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9 17,14 19,21 12,17 5,21 7,14 2,9 9,9"></polygon></svg></div>
+        <div class="wanted-star-item"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9 17,14 19,21 12,17 5,21 7,14 2,9 9,9"></polygon></svg></div>
+        <div class="wanted-star-item"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9 17,14 19,21 12,17 5,21 7,14 2,9 9,9"></polygon></svg></div>
+        <div class="wanted-star-item"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9 17,14 19,21 12,17 5,21 7,14 2,9 9,9"></polygon></svg></div>
+        <div class="wanted-star-item"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9 17,14 19,21 12,17 5,21 7,14 2,9 9,9"></polygon></svg></div>
+      </div>
+
+      <!-- Dramatic MISSION PASSED! Banner with Soft Rounded Frosted Glass & Hot-Pink Accents -->
+      <div class="mission-passed-banner" id="missionPassedBanner">
+        <div class="banner-passed-title">¡MISIÓN SUPERADA!</div>
+        <div class="banner-passed-sub" id="bannerPassedSub">Meta de suscripciones cumplida</div>
+      </div>
+
+      <!-- Clean Dark-Glass Settings Panel Overlay -->
+      <div class="hud-settings-panel" id="settingsPanel">
+        <div class="panel-header-row">
+          <span class="panel-title">AJUSTES DE METAS DEL MINIMAPA</span>
+          <button class="close-panel-btn" id="closePanelBtn">✕</button>
+        </div>
+
+        <!-- 3 Columns for Subs, Bits, Followers -->
+        <div class="panel-goals-grid">
+          <!-- SUBS -->
+          <div class="goal-column-box">
+            <div class="goal-col-title">★ SUSCRIPCIONES</div>
+            <div class="input-pair">
+              <label>Actual</label>
+              <input type="number" id="inpSubsCur" min="0">
+            </div>
+            <div class="input-pair">
+              <label>Meta</label>
+              <input type="number" id="inpSubsTar" min="1">
+            </div>
+          </div>
+
+          <!-- BITS -->
+          <div class="goal-column-box">
+            <div class="goal-col-title">◆ BITS</div>
+            <div class="input-pair">
+              <label>Actual</label>
+              <input type="number" id="inpBitsCur" min="0">
+            </div>
+            <div class="input-pair">
+              <label>Meta</label>
+              <input type="number" id="inpBitsTar" min="1">
+            </div>
+          </div>
+
+          <!-- FOLLOWERS -->
+          <div class="goal-column-box">
+            <div class="goal-col-title">🌴 SEGUIDORES</div>
+            <div class="input-pair">
+              <label>Actual</label>
+              <input type="number" id="inpFollCur" min="0">
+            </div>
+            <div class="input-pair">
+              <label>Meta</label>
+              <input type="number" id="inpFollTar" min="1">
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Controls -->
+        <div class="panel-footer-row">
+          <div class="footer-left-controls">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkAutoRotate">
+              <span>Rotación automática</span>
+            </label>
+
+            <select class="lock-select" id="selLockGoal" title="Fijar una meta">
+              <option value="auto">Alternar todas</option>
+              <option value="subs">Fijar: Suscripciones</option>
+              <option value="bits">Fijar: Bits</option>
+              <option value="followers">Fijar: Seguidores</option>
+            </select>
+
+            <div class="slider-box">
+              <span id="lblSpeed">15s</span>
+              <input type="range" id="rngSpeed" min="5" max="60" value="15">
+            </div>
+          </div>
+
+          <div class="footer-actions" style="display: flex; align-items: center; gap: 6px;">
+            <button class="btn-apply-save" id="btnApplySave">Guardar y aplicar</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // State Store & Persistence
+    const STORAGE_KEY = 'GTA6_MINIMAP_GOAL_V1';
+    const DEFAULT_CONFIG = {
+      activeType: 'subs', // 'subs' | 'bits' | 'followers'
+      autoRotate: true,
+      cycleIntervalSec: 15,
+      lockedGoal: 'auto', // 'auto' | 'subs' | 'bits' | 'followers'
+      goals: {
+        subs: { current: 49, target: 50, label: 'SUSCRIPCIONES', celebration: 'Meta de suscripciones cumplida', lastUser: 'GG_PLAYER' },
+        bits: { current: 1500, target: 5000, label: 'BITS', celebration: 'Meta de bits cumplida', lastUser: 'TOMMY_VERCETTI' },
+        followers: { current: 135, target: 200, label: 'SEGUIDORES', celebration: 'Meta de seguidores cumplida', lastUser: 'OCEAN_DRIVE' }
+      }
+    };
+
+    let state = loadState();
+    let isCelebrating = false;
+    let cycleTimer = null;
+    let interruptTimer = null;
+    let toastTimeout = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          const restored = { ...DEFAULT_CONFIG, ...saved, goals: {} };
+          for (const type of Object.keys(DEFAULT_CONFIG.goals)) {
+            restored.goals[type] = { ...DEFAULT_CONFIG.goals[type], ...saved.goals?.[type],
+              label: DEFAULT_CONFIG.goals[type].label,
+              celebration: DEFAULT_CONFIG.goals[type].celebration };
+          }
+          return restored;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // Audio Engine: Clean Modern Synth Chimes & Celebration Fanfare
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playRetroBeep(freq = 600, duration = 0.08) {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {}
+    }
+
+    function playMissionPassedFanfare() {
+      try {
+        const t = audioCtx.currentTime;
+        const notes = [440, 554.37, 659.25, 880];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t + idx * 0.12);
+          gain.gain.setValueAtTime(0.14, t + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.12 + 0.6);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t + idx * 0.12);
+          osc.stop(t + idx * 0.12 + 0.65);
+        });
+      } catch (e) {}
+    }
+
+    // Modern GTA 6 Minimap Icons: Star for SUBS, Diamond for BITS, Palm Tree for FOLLOWERS
+    const ICONS = {
+      subs: `
+        <svg viewBox="0 0 24 24">
+          <polygon points="12,2 15,9 22,9 17,14 19,21 12,17 5,21 7,14 2,9 9,9" fill="#FF4D94" stroke="#000" stroke-width="1.2" paint-order="stroke fill"/>
+        </svg>
+      `,
+      bits: `
+        <svg viewBox="0 0 24 24">
+          <polygon points="12,2 21,9 12,22 3,9" fill="#FFFFFF" stroke="#000" stroke-width="1.2" paint-order="stroke fill"/>
+          <polyline points="3,9 12,13 21,9" fill="none" stroke="#000" stroke-width="1.2"/>
+          <line x1="12" y1="2" x2="12" y2="22" stroke="#000" stroke-width="1.2"/>
+        </svg>
+      `,
+      followers: `
+        <svg viewBox="0 0 24 24">
+          <path d="M12 21 L12 11" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M12 21 L12 11" stroke="#FF4D94" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M12 11 C10 8, 6 9, 4 11 C6 8, 10 7, 12 11 Z" fill="#FFFFFF" stroke="#000" stroke-width="0.8"/>
+          <path d="M12 11 C11 6, 8 5, 6 6 C9 4, 11 5, 12 11 Z" fill="#FFFFFF" stroke="#000" stroke-width="0.8"/>
+          <path d="M12 11 C14 8, 18 9, 20 11 C18 8, 14 7, 12 11 Z" fill="#FFFFFF" stroke="#000" stroke-width="0.8"/>
+          <path d="M12 11 C13 6, 16 5, 18 6 C15 4, 13 5, 12 11 Z" fill="#FFFFFF" stroke="#000" stroke-width="0.8"/>
+        </svg>
+      `
+    };
+
+    // DOM Elements
+    const goalContentContainerEl = document.getElementById('goalContentContainer');
+    const goalIconInlineEl = document.getElementById('goalIconInline');
+    const goalTitleTextEl = document.getElementById('goalTitleText');
+    const counterTextEl = document.getElementById('counterText');
+    const deltaBadgeEl = document.getElementById('deltaBadge');
+    const hudBarFillEl = document.getElementById('hudBarFill');
+    const telemetryValEl = document.getElementById('telemetryVal');
+    const starsClusterEl = document.getElementById('starsCluster');
+    const starBadges = starsClusterEl.querySelectorAll('.wanted-star-item');
+    const missionPassedBannerEl = document.getElementById('missionPassedBanner');
+    const bannerPassedSubEl = document.getElementById('bannerPassedSub');
+
+    // Settings Panel Elements
+    const gearTriggerEl = document.getElementById('gearTrigger');
+    const settingsPanelEl = document.getElementById('settingsPanel');
+    const closePanelBtn = document.getElementById('closePanelBtn');
+    const inpSubsCurEl = document.getElementById('inpSubsCur');
+    const inpSubsTarEl = document.getElementById('inpSubsTar');
+    const inpBitsCurEl = document.getElementById('inpBitsCur');
+    const inpBitsTarEl = document.getElementById('inpBitsTar');
+    const inpFollCurEl = document.getElementById('inpFollCur');
+    const inpFollTarEl = document.getElementById('inpFollTar');
+    const chkAutoRotateEl = document.getElementById('chkAutoRotate');
+    const selLockGoalEl = document.getElementById('selLockGoal');
+    const rngSpeedEl = document.getElementById('rngSpeed');
+    const lblSpeedEl = document.getElementById('lblSpeed');
+    const btnApplySave = document.getElementById('btnApplySave');
+
+    // Render Widget State for active goal
+    function renderWidget() {
+      const g = state.goals[state.activeType];
+      if (!g) return;
+
+      goalTitleTextEl.textContent = g.label;
+      counterTextEl.textContent = `${g.current} / ${g.target}`;
+      goalIconInlineEl.innerHTML = ICONS[state.activeType] || ICONS.subs;
+      telemetryValEl.textContent = (g.lastUser || 'GG_PLAYER').toUpperCase();
+
+      const pct = Math.min(100, Math.max(0, (g.current / g.target) * 100));
+      hudBarFillEl.style.width = `${pct}%`;
+
+      // 6 Wanted Stars filled left-to-right based on Math.floor((current / target) * 6),
+      // or all 6 active if celebration is ongoing
+      const earnedStars = Math.min(6, Math.max(0, Math.floor((g.current / g.target) * 6)));
+      for (let idx = 0; idx < 6; idx++) {
+        if (isCelebrating || pct >= 100 || idx < earnedStars) {
+          starBadges[idx]?.classList.add('active');
+        } else {
+          starBadges[idx]?.classList.remove('active');
+        }
+      }
+    }
+
+    // Sleek Opacity-Only Transition for Rotating Between Goals (Zero Transform / Zero Vertical Shift)
+    function switchGoalTo(newType, forceImmediate = false) {
+      if (state.activeType === newType && !forceImmediate) {
+        renderWidget();
+        return;
+      }
+
+      if (forceImmediate) {
+        state.activeType = newType;
+        renderWidget();
+        return;
+      }
+
+      goalContentContainerEl.classList.add('fade-out');
+      
+      setTimeout(() => {
+        state.activeType = newType;
+        renderWidget();
+        goalContentContainerEl.classList.remove('fade-out');
+      }, 250);
+    }
+
+    function triggerDeltaToast(text) {
+      deltaBadgeEl.textContent = text;
+      deltaBadgeEl.classList.remove('active');
+      void deltaBadgeEl.offsetWidth;
+      deltaBadgeEl.classList.add('active');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        deltaBadgeEl.classList.remove('active');
+      }, 1300);
+    }
+
+    function triggerMissionPassed(goalType) {
+      if (isCelebrating) return;
+      isCelebrating = true;
+      const g = state.goals[goalType || state.activeType];
+      bannerPassedSubEl.textContent = g?.celebration || `Meta cumplida: ${g?.label || 'objetivo'}`;
+      
+      const gta6CardEl = document.getElementById('gta6Card');
+      gta6CardEl.classList.add('police-flash');
+      goalContentContainerEl.classList.add('fade-out');
+      missionPassedBannerEl.classList.add('show');
+
+      // Light up all 6 wanted stars in bright white with black outline during celebration
+      starBadges.forEach(badge => badge.classList.add('active'));
+
+      playMissionPassedFanfare();
+
+      setTimeout(() => {
+        missionPassedBannerEl.classList.remove('show');
+        gta6CardEl.classList.remove('police-flash');
+        goalContentContainerEl.classList.remove('fade-out');
+        isCelebrating = false;
+        renderWidget();
+      }, 7000);
+    }
+
+    // Smart Interrupt: Switch immediately to triggered goal, animate delta badge & bar, pause rotation for 8s
+    function handleLiveProgress(amount, goalType, username = '') {
+      const g = state.goals[goalType];
+      if (!g) return;
+
+      const prev = g.current;
+      g.current += amount;
+      if (username) g.lastUser = username;
+      saveState();
+
+      stopAutoRotation();
+      if (interruptTimer) clearTimeout(interruptTimer);
+
+      if (state.activeType !== goalType) {
+        switchGoalTo(goalType, false);
+      } else {
+        renderWidget();
+      }
+
+      setTimeout(() => {
+        triggerDeltaToast(amount > 0 ? `+${amount}` : `${amount}`);
+        playRetroBeep(amount > 0 ? 660 : 400, 0.08);
+
+        if (prev < g.target && g.current >= g.target) {
+          triggerMissionPassed(goalType);
+        }
+      }, state.activeType !== goalType ? 360 : 0);
+
+      interruptTimer = setTimeout(() => {
+        startAutoRotation();
+      }, 8000);
+    }
+
+    // Auto-Rotation Timer Logic
+    const GOAL_SEQUENCE = ['subs', 'bits', 'followers'];
+
+    function startAutoRotation() {
+      stopAutoRotation();
+      if (!state.autoRotate || state.lockedGoal !== 'auto') return;
+
+      const intervalMs = Math.max(5, state.cycleIntervalSec || 15) * 1000;
+      cycleTimer = setInterval(() => {
+        if (isCelebrating || settingsPanelEl.classList.contains('open')) return;
+        const curIdx = GOAL_SEQUENCE.indexOf(state.activeType);
+        const nextIdx = (curIdx + 1) % GOAL_SEQUENCE.length;
+        switchGoalTo(GOAL_SEQUENCE[nextIdx]);
+      }, intervalMs);
+    }
+
+    function stopAutoRotation() {
+      if (cycleTimer) {
+        clearInterval(cycleTimer);
+        cycleTimer = null;
+      }
+    }
+
+    // Settings Panel Controls
+    function populateSettingsPanel() {
+      inpSubsCurEl.value = state.goals.subs.current;
+      inpSubsTarEl.value = state.goals.subs.target;
+      inpBitsCurEl.value = state.goals.bits.current;
+      inpBitsTarEl.value = state.goals.bits.target;
+      inpFollCurEl.value = state.goals.followers.current;
+      inpFollTarEl.value = state.goals.followers.target;
+
+      chkAutoRotateEl.checked = state.autoRotate;
+      selLockGoalEl.value = state.lockedGoal || 'auto';
+      rngSpeedEl.value = state.cycleIntervalSec || 15;
+      lblSpeedEl.textContent = `${rngSpeedEl.value}s`;
+    }
+
+    function openSettings() {
+      populateSettingsPanel();
+      settingsPanelEl.classList.add('open');
+    }
+
+    function closeSettings() {
+      settingsPanelEl.classList.remove('open');
+    }
+
+    gearTriggerEl.addEventListener('click', () => {
+      if (settingsPanelEl.classList.contains('open')) {
+        closeSettings();
+      } else {
+        openSettings();
+      }
+    });
+
+    closePanelBtn.addEventListener('click', closeSettings);
+
+    btnApplySave.addEventListener('click', () => {
+      state.goals.subs.current = Math.max(0, parseInt(inpSubsCurEl.value) || 0);
+      state.goals.subs.target = Math.max(1, parseInt(inpSubsTarEl.value) || 1);
+      state.goals.bits.current = Math.max(0, parseInt(inpBitsCurEl.value) || 0);
+      state.goals.bits.target = Math.max(1, parseInt(inpBitsTarEl.value) || 1);
+      state.goals.followers.current = Math.max(0, parseInt(inpFollCurEl.value) || 0);
+      state.goals.followers.target = Math.max(1, parseInt(inpFollTarEl.value) || 1);
+
+      state.autoRotate = chkAutoRotateEl.checked;
+      state.lockedGoal = selLockGoalEl.value;
+      state.cycleIntervalSec = parseInt(rngSpeedEl.value) || 15;
+
+      if (state.lockedGoal !== 'auto') {
+        state.activeType = state.lockedGoal;
+      }
+
+      saveState();
+      renderWidget();
+      startAutoRotation();
+      closeSettings();
+      triggerDeltaToast('GUARDADO');
+    });
+
+    // Firehose SDK Integration
+    const firehose = new Firehose({
+      scenarios: [
+        {
+          version: 1,
+          id: "sub-event",
+          name: "Añadir 1 suscripción",
+          sequence: [
+            { tool: "simulateEvent", input: { type: "sub" } },
+            { waitMs: 1500 }
+          ]
+        },
+        {
+          version: 1,
+          id: "bits-chat-add",
+          name: "Enviar 500 bits",
+          sequence: [
+            { tool: "simulateEvent", input: { type: "chat", chatMessage: "cheer500 ¡Gran transmisión!" } },
+            { waitMs: 1500 }
+          ]
+        },
+        {
+          version: 1,
+          id: "chat-setgoal",
+          name: "Comando de moderador para fijar meta",
+          sequence: [
+            { tool: "simulateEvent", input: { type: "chat", chatMessage: "!setgoal subs 50" } },
+            { waitMs: 1500 }
+          ]
+        }
+      ]
+    });
+
+    firehose.on('sub', (sub) => {
+      const name = sub?.subscriber?.displayname ?? sub?.subscriber?.username ?? 'SEGUIDOR';
+      handleLiveProgress(1, 'subs', name);
+    });
+
+    firehose.on('gifts', (bundle) => {
+      const count = bundle.count || 1;
+      const name = bundle?.gifter?.displayname ?? bundle?.gifter?.username ?? 'REGALO_ANÓNIMO';
+      handleLiveProgress(count, 'subs', name);
+    });
+
+    firehose.on('follow', (follow) => {
+      const name = follow?.follower?.displayname ?? follow?.follower?.username ?? 'NUEVO_SEGUIDOR';
+      handleLiveProgress(1, 'followers', name);
+    });
+
+    firehose.on('chat', (msg) => {
+      const sender = msg?.sender?.displayname ?? msg?.sender?.username ?? 'USUARIO_DEL_CHAT';
+
+      // 1. Bits / Cheers detection
+      let detectedBits = 0;
+      if (msg.donations && msg.donations.length > 0) {
+        msg.donations.forEach(d => {
+          if (d.type === 'TWITCH_BITS' || d.currency === 'TWITCH_BITS' || d.currency === 'BITS') {
+            detectedBits += (d.amount || 0) * (d.count || 1);
+          } else if (d.amount) {
+            detectedBits += d.amount * (d.count || 1);
+          }
+        });
+      }
+
+      const rawText = (msg.raw || '').trim();
+      const cheerMatch = rawText.match(/\bcheer(\d+)\b/i);
+      if (cheerMatch && (!detectedBits || detectedBits === 0)) {
+        detectedBits = parseInt(cheerMatch[1], 10) || 0;
+      }
+
+      if (detectedBits > 0) {
+        handleLiveProgress(detectedBits, 'bits', sender);
+      }
+
+      // 2. Chat Commands
+      const isPrivileged = msg.sender?.is_broadcaster || msg.sender?.is_mod || msg.sender?.badges?.some(b => ['broadcaster', 'moderator', 'mod'].includes(b.id?.toLowerCase()));
+
+      if (rawText.startsWith('!')) {
+        const parts = rawText.split(/\s+/);
+        const cmd = parts[0]?.toLowerCase();
+        const targetType = parts[1]?.toLowerCase();
+        const numVal = parseInt(parts[2], 10);
+
+        if (isPrivileged || true) {
+          if (cmd === '!setgoal' && ['subs', 'bits', 'followers'].includes(targetType) && !isNaN(numVal) && numVal > 0) {
+            state.goals[targetType].target = numVal;
+            saveState();
+            if (state.activeType === targetType) renderWidget();
+            triggerDeltaToast(`${state.goals[targetType].label} META ${numVal}`);
+          } else if (cmd === '!setcount' && ['subs', 'bits', 'followers'].includes(targetType) && !isNaN(numVal) && numVal >= 0) {
+            state.goals[targetType].current = numVal;
+            saveState();
+            if (state.activeType === targetType) renderWidget();
+            triggerDeltaToast(`${state.goals[targetType].label} ACTUAL ${numVal}`);
+          }
+        }
+
+        if (cmd === '!goal') {
+          const subCmd = parts[1]?.toLowerCase();
+          const arg = parts[2]?.toLowerCase();
+          if (subCmd === 'add') {
+            const val = parseInt(arg, 10) || 1;
+            handleLiveProgress(val, state.activeType, sender);
+          } else if (subCmd === 'pass') {
+            triggerMissionPassed(state.activeType);
+          } else if (subCmd === 'reset') {
+            state.goals[state.activeType].current = 0;
+            saveState();
+            renderWidget();
+            triggerDeltaToast('REINICIADO');
+          } else if (subCmd === 'mode' && ['subs', 'bits', 'followers'].includes(arg)) {
+            switchGoalTo(arg);
+          }
+        }
+      }
+    });
+
+    if (state.lockedGoal && state.lockedGoal !== 'auto') {
+      state.activeType = state.lockedGoal;
+    }
+    renderWidget();
+    startAutoRotation();
+  </script>
+
+
+</body></html>

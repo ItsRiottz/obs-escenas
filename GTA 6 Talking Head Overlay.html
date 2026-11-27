@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<!-- saved from url=(0103)https://elements.meldstudio.co/974a456e7a6744ad85fcc4e8b2315cd9/17qfi4b9zy08bkip/gta6-talking-head.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <title>GTA 6 — Pantalla de charla</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+  <link href="./GTA 6 Talking Head Overlay_files/css2" rel="stylesheet">
+  <script src="./GTA 6 Talking Head Overlay_files/firehose.js.descarga"></script>
+  <style>
+    /* DESIGN
+       subject:  GTA 6 Vice City Just Chatting / Talking Head HUD overlay with Radio HUD
+       words:    "TEMA ACTUAL", "CHAT EN VIVO", streamer name ("b0bbaTV"), subtitle ("Charlando // Vice City"), custom topic text, Radio HUD ("FLASH FM", "SONANDO", Song, Artist)
+       object:   Top-left topic card + bottom-left mission intro nameplate + top-right GTA 6 Radio / Spotify HUD + hover settings cog
+       ground:   transparent (background: transparent !important) for transparent center webcam pass-through
+       color:    #FF5C9E (Vice City hot pink), #5CE1E6 (Pastel cyan), #FFFFFF (Crisp white), rgba(24, 26, 30, 0.82) (Top dark charcoal strip), rgba(165, 175, 185, 0.20) (Frosted mist glass), #141414 (Album badge background)
+       type:     Pricedown (Streamer name) + Rage Script / Alex Brush (Subtitle) + Barlow Condensed (Station & tags) + Inter / sans-serif (Topic & song text)
+       size:     Pricedown 3.6vw / Rage 2.4vw / Barlow 1.2vw-1.3vw / Topic body 1.4vw / Song title 1.3vw
+       motion:   Smooth hover fade for settings button, live Last.fm polling every 8s, equalizer pulse animation
+    */
+
+    @font-face {
+      font-family: 'Pricedown';
+      src: url('https://elements.meldstudio.co/fonts/pricedown.woff2') format('woff2'),
+           url('https://elements.meldstudio.co/fonts/pricedown.woff') format('woff'),
+           url('https://fonts.cdnfonts.com/s/14227/pricedown.woff') format('woff'),
+           local('Pricedown Bl'),
+           local('Pricedown');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Rage Script';
+      src: local('Rage Italic'), local('Rage'), local('Brush Script MT');
+      font-weight: normal;
+      font-style: italic;
+      font-display: swap;
+    }
+
+    :root {
+      --gta-pink: #FF5C9E;
+      --gta-pink-glow: rgba(255, 92, 158, 0.5);
+      --gta-cyan: #5CE1E6;
+      --gta-charcoal: rgba(24, 26, 30, 0.82);
+      --gta-glass: rgba(165, 175, 185, 0.20);
+      --font-pricedown: 'Pricedown', 'Impact', sans-serif;
+      --font-rage: 'Rage Script', 'Alex Brush', cursive;
+      --font-condensed: 'Barlow Condensed', sans-serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: transparent !important;
+      font-family: var(--font-sans);
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #overlay-root {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: transparent !important;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* 1. TOP-LEFT "TEMA ACTUAL" TWO-ZONE CARD */
+    .topic-card {
+      position: absolute;
+      top: 4vh;
+      left: 3.5vw;
+      width: 32vw;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.38);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+      pointer-events: auto;
+    }
+
+    .topic-top-strip {
+      background: var(--gta-charcoal);
+      height: 4.2vh;
+      padding: 0 1.1vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .topic-header-title {
+      font-family: var(--font-condensed);
+      font-size: 1.3vw;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      gap: 0.5vw;
+    }
+
+    .topic-top-right-group {
+      display: flex;
+      align-items: center;
+      gap: 0.8vw;
+    }
+
+    .topic-viewer-count-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.35vw;
+      transition: opacity 0.3s ease;
+    }
+
+    .topic-viewer-icon {
+      width: 1.3vw;
+      height: 1.3vw;
+      fill: none;
+      stroke: var(--gta-pink);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: block;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+    }
+
+    .topic-viewer-count-num {
+      font-family: var(--font-condensed);
+      font-size: 1.2vw;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      white-space: nowrap;
+    }
+
+    .topic-live-tag {
+      background: #FFFFFF;
+      color: #111111;
+      font-family: var(--font-condensed);
+      font-size: 1.0vw;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 0.2vh 0.55vw;
+      border-radius: 2px;
+      line-height: 1.1;
+      text-transform: uppercase;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .topic-glass-pane {
+      background: var(--gta-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      min-height: 7.5vh;
+      padding: 1.5vh 1.3vw;
+      display: flex;
+      align-items: center;
+    }
+
+    .topic-text {
+      font-family: var(--font-sans);
+      font-size: 1.4vw;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #FFFFFF;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+      word-break: break-word;
+    }
+
+    /* 2. BOTTOM-LEFT HOST NAMEPLATE (GTA MISSION INTRO STYLE) */
+    .nameplate-container {
+      position: absolute;
+      bottom: 5vh;
+      left: 3.5vw;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      z-index: 10;
+      pointer-events: auto;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .streamer-name {
+      font-family: var(--font-pricedown);
+      font-size: 3.6vw;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
+      text-transform: none; /* preserve exact mixed-case spelling (e.g. b0bbaTV) */
+      -webkit-text-stroke: 1.5px rgba(0, 0, 0, 0.85);
+      paint-order: stroke fill;
+      text-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+    }
+
+    .streamer-subtitle {
+      font-family: var(--font-rage);
+      font-size: 2.4vw;
+      line-height: 1.1;
+      margin-top: 0.2vh;
+      margin-left: 0.3vw;
+      color: var(--gta-pink);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 12px var(--gta-pink-glow);
+      white-space: nowrap;
+    }
+
+    /* GPS ACCENT LINE WITH DIRECTIONAL PIP */
+    .gps-accent-wrap {
+      margin-top: 1.2vh;
+      margin-left: 0.2vw;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .gps-bar {
+      height: 0.5vh;
+      width: 18vw;
+      background: var(--gta-pink);
+      border-radius: 99px;
+      box-shadow: 0 0 10px var(--gta-pink-glow), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+      position: relative;
+    }
+
+    .gps-pip {
+      position: absolute;
+      right: -0.6vh;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2.2vh;
+      height: 2.2vh;
+      background: #141414;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6), 0 0 8px var(--gta-pink-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gps-pip-arrow {
+      width: 0;
+      height: 0;
+      border-top: 0.55vh solid transparent;
+      border-bottom: 0.55vh solid transparent;
+      border-left: 0.85vh solid #FFFFFF;
+      margin-left: 0.2vh;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+    }
+
+    /* 3. GTA 6 RADIO / LIVE SPOTIFY "SONANDO" HUD (TOP-RIGHT CORNER) */
+    .radio-hud-container {
+      position: absolute;
+      top: 4vh;
+      right: 3.5vw;
+      display: flex;
+      z-index: 10;
+      pointer-events: auto;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Compact two-zone frosted-glass track card */
+    .radio-track-card {
+      width: 23vw;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.38);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      z-index: 1;
+    }
+
+    .radio-top-strip {
+      background: rgba(24, 26, 30, 0.85);
+      height: 3.6vh;
+      padding: 0 0.9vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .radio-station-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5vw;
+      min-width: 0;
+    }
+
+    .radio-station-title {
+      font-family: var(--font-condensed);
+      font-size: 1.2vw;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 12vw;
+    }
+
+    /* Small clean animated 3-bar hot-pink #FF5C9E equalizer icon next to station title */
+    .radio-strip-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 0.16vh;
+      height: 1.4vh;
+      padding-bottom: 0.1vh;
+      flex-shrink: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .radio-strip-eq.paused .strip-eq-bar {
+      animation-play-state: paused;
+      opacity: 0.45;
+    }
+
+    .strip-eq-bar {
+      width: 0.22vh;
+      background: var(--gta-pink);
+      border-radius: 1px;
+      box-shadow: 0 0 5px var(--gta-pink-glow);
+      animation: stripEqBounce 0.85s ease-in-out infinite alternate;
+    }
+
+    .strip-eq-bar:nth-child(1) { height: 0.5vh; animation-delay: 0.0s; }
+    .strip-eq-bar:nth-child(2) { height: 1.3vh; animation-delay: 0.2s; }
+    .strip-eq-bar:nth-child(3) { height: 0.85vh; animation-delay: 0.4s; }
+
+    @keyframes stripEqBounce {
+      0% { height: 0.35vh; }
+      100% { height: 1.35vh; }
+    }
+
+    .radio-status-pill {
+      background: #FFFFFF;
+      color: #111111;
+      font-family: var(--font-condensed);
+      font-size: 0.9vw;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 0.15vh 0.5vw;
+      border-radius: 2px;
+      line-height: 1.1;
+      text-transform: uppercase;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
+    }
+
+    /* Lower frosted glass pane with flush square album art on the left */
+    .radio-glass-pane {
+      background: var(--gta-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      min-height: 7.2vh;
+      padding: 0.8vh 1.0vw;
+      display: flex;
+      align-items: center;
+      gap: 0.8vw;
+    }
+
+    /* 1. Album Sleeve + Peeking Spinning Disc Container */
+    .radio-vinyl-wrapper {
+      display: flex;
+      align-items: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    /* Crisp square album cover (6.2vh by 6.2vh, border-radius: 3px, z-index: 3, box-shadow: 3px 0 8px rgba(0, 0, 0, 0.65)) */
+    .radio-album-thumb-wrap {
+      width: 6.2vh;
+      height: 6.2vh;
+      min-width: 6.2vh;
+      min-height: 6.2vh;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 3px 0 8px rgba(0, 0, 0, 0.65);
+      background: #121418;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 3;
+    }
+
+    .radio-album-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .radio-album-art.visible {
+      display: block;
+    }
+
+    .radio-album-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #181b22, #0d0f13);
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    .radio-album-placeholder svg {
+      width: 2.8vh;
+      height: 2.8vh;
+      fill: currentColor;
+    }
+
+    .radio-album-thumb-wrap.has-art .radio-album-placeholder {
+      display: none;
+    }
+
+    /* Peeking spinning disc directly behind right edge */
+    .radio-vinyl-disc {
+      width: 5.6vh;
+      height: 5.6vh;
+      min-width: 5.6vh;
+      min-height: 5.6vh;
+      border-radius: 50%;
+      margin-left: -3.1vh;
+      z-index: 2;
+      position: relative;
+      overflow: hidden;
+      background-color: #111317;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      box-shadow: 0 0 0 1.5px #FF5C9E, 0 3px 8px rgba(0, 0, 0, 0.6);
+      flex-shrink: 0;
+      animation: spinDisc 6s linear infinite;
+    }
+
+    .radio-vinyl-disc.paused {
+      animation-play-state: paused;
+    }
+
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Subtle glossy diagonal sheen overlay on disc */
+    .radio-disc-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 45%, rgba(92, 225, 230, 0.18) 70%, rgba(255, 255, 255, 0.25) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Realistic center spindle ring (1.5vh dark #141414 hole with thin 1px white inner ring) */
+    .radio-disc-spindle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 1.5vh;
+      height: 1.5vh;
+      border-radius: 50%;
+      background: #141414;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 0 3px rgba(0, 0, 0, 0.85);
+      z-index: 3;
+    }
+
+    .radio-disc-spindle::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 0.5vh;
+      height: 0.5vh;
+      border-radius: 50%;
+      background: #08090a;
+    }
+
+    /* Text info column to the right of album art with 1.4vh spacing */
+    .radio-text-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.1vh;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      margin-left: 1.4vh;
+    }
+
+    .radio-song-mask {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Subtle horizontal fade mask on the right edge when scrolling */
+    .radio-song-mask.faded {
+      -webkit-mask-image: linear-gradient(to right, black 0%, black 90%, transparent 100%);
+      mask-image: linear-gradient(to right, black 0%, black 90%, transparent 100%);
+    }
+
+    .radio-song-track {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      flex-shrink: 0;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    /* Seamless continuous ticker animation across 1 cycle (-50% translation) */
+    .radio-song-track.scrolling {
+      animation: tickerLoop 16s linear infinite;
+    }
+
+    @keyframes tickerLoop {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .radio-song-title {
+      font-family: var(--font-pricedown);
+      font-size: 2.0vw;
+      font-weight: normal;
+      line-height: 1.05;
+      letter-spacing: 0.01em;
+      color: #FFFFFF;
+      -webkit-text-stroke: 1px rgba(0, 0, 0, 0.85);
+      paint-order: stroke fill;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
+      white-space: nowrap;
+      text-transform: none;
+      display: inline-block;
+    }
+
+    .ticker-bullet {
+      font-size: 1.1vw;
+      color: var(--gta-pink);
+      opacity: 0.9;
+      display: inline-block;
+      margin: 0 1.2vw;
+    }
+
+    /* Static mode (when text fits comfortably inside card) */
+    .radio-song-track.static {
+      transform: none !important;
+      animation: none !important;
+      width: 100%;
+    }
+
+    .radio-song-track.static .ticker-item {
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .radio-artist-name {
+      font-family: var(--font-rage);
+      font-size: 1.6vw;
+      font-weight: normal;
+      line-height: 1.1;
+      color: var(--gta-cyan);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(92, 225, 230, 0.4);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: -0.1vh;
+      margin-left: 0.15vw;
+      width: 100%;
+    }
+
+    /* GTA 6 Hot-Pink GPS Progress Bar Along Bottom Edge */
+    .radio-progress-track {
+      width: 100%;
+      height: 0.45vh;
+      background: rgba(15, 18, 22, 0.55);
+      position: relative;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .radio-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--gta-pink);
+      box-shadow: 0 0 8px var(--gta-pink-glow);
+      transition: width 0.35s linear;
+    }
+
+    /* 3B. GTA 6 STREAM POP-UP ALERT CARD (OVERLAYS RADIO HUD) */
+    .alert-hud-container {
+      position: absolute;
+      top: 4vh;
+      right: 3.5vw;
+      width: 23vw;
+      z-index: 50;
+      pointer-events: auto;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 92, 158, 0.4);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 16px rgba(255, 92, 158, 0.3);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .alert-hud-container.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .alert-top-strip {
+      background: var(--gta-pink);
+      height: 3.6vh;
+      padding: 0 0.9vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .alert-header-title {
+      font-family: var(--font-condensed);
+      font-size: 1.2vw;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .alert-pill-tag {
+      background: #FFFFFF;
+      color: #111111;
+      font-family: var(--font-condensed);
+      font-size: 0.9vw;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 0.15vh 0.5vw;
+      border-radius: 2px;
+      line-height: 1.1;
+      text-transform: uppercase;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
+    }
+
+    .alert-glass-pane {
+      background: rgba(22, 24, 28, 0.94);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      min-height: 7.2vh;
+      padding: 0.8vh 1.0vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.1vh;
+    }
+
+    .alert-user-name {
+      font-family: var(--font-pricedown);
+      font-size: 2.0vw;
+      font-weight: normal;
+      line-height: 1.05;
+      letter-spacing: 0.01em;
+      color: #FFFFFF;
+      -webkit-text-stroke: 1px rgba(0, 0, 0, 0.85);
+      paint-order: stroke fill;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    .alert-sub-line {
+      font-family: var(--font-rage);
+      font-size: 1.6vw;
+      font-weight: normal;
+      line-height: 1.1;
+      color: var(--gta-cyan);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(92, 225, 230, 0.4);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: -0.1vh;
+      margin-left: 0.15vw;
+      width: 100%;
+    }
+
+    .alert-progress-track {
+      width: 100%;
+      height: 0.45vh;
+      background: rgba(15, 18, 22, 0.55);
+      position: relative;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .alert-progress-bar {
+      height: 100%;
+      width: 100%;
+      background: #FFFFFF;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+      transition: width 6s linear;
+    }
+
+    .test-alerts-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.3vw;
+      margin-top: 0.3vh;
+    }
+
+    .btn-test-alert {
+      background: rgba(255, 92, 158, 0.18);
+      border: 1px solid var(--gta-pink);
+      border-radius: 4px;
+      color: #FFFFFF;
+      font-family: var(--font-condensed);
+      font-size: 0.8vw;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 0.6vh 0.2vw;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-test-alert:hover {
+      background: var(--gta-pink);
+      transform: translateY(-1px);
+      box-shadow: 0 0 8px var(--gta-pink-glow);
+    }
+
+    .btn-test-alert:active {
+      transform: translateY(0);
+    }
+
+    /* 4. HOVER-ONLY SETTINGS BUTTON & PANEL */
+    .settings-trigger-wrap {
+      position: fixed;
+      top: 1.5vh;
+      right: 1.5vw;
+      z-index: 9999;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .gear-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(20, 22, 26, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.25s ease, background 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Hover anywhere over screen or active panel reveals the gear button */
+    body:hover .gear-btn,
+    .settings-trigger-wrap.active .gear-btn {
+      opacity: 1;
+    }
+
+    .gear-btn:hover {
+      transform: rotate(45deg);
+      background: rgba(30, 33, 40, 0.95);
+      border-color: var(--gta-pink);
+      color: var(--gta-pink);
+    }
+
+    .gear-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    /* Clean dark frosted-glass Settings Panel */
+    .settings-modal {
+      display: none;
+      width: 26vw;
+      min-width: 350px;
+      max-height: 85vh;
+      overflow-y: auto;
+      margin-top: 1vh;
+      background: rgba(18, 20, 24, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+      padding: 1.8vh 1.4vw 1.2vh;
+      flex-direction: column;
+      gap: 1.2vh;
+      color: #FFFFFF;
+      animation: modalFadeIn 0.2s ease-out;
+    }
+
+    .settings-modal.open {
+      display: flex;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 0.8vh;
+    }
+
+    .modal-title {
+      font-family: var(--font-condensed);
+      font-size: 1.3vw;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 0.4vw;
+    }
+
+    .modal-title span {
+      color: var(--gta-pink);
+    }
+
+    .modal-close-btn {
+      background: transparent;
+      border: none;
+      color: #AAAAAA;
+      font-size: 1.4vw;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 0.2vw;
+      transition: color 0.15s;
+    }
+
+    .modal-close-btn:hover {
+      color: #FFFFFF;
+    }
+
+    .settings-section-divider {
+      font-family: var(--font-condensed);
+      font-size: 0.9vw;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gta-pink);
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(255, 92, 158, 0.3);
+      padding-bottom: 0.4vh;
+      margin-top: 0.6vh;
+    }
+
+    .settings-section-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2vh;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4vh;
+    }
+
+    .form-label {
+      font-family: var(--font-condensed);
+      font-size: 0.95vw;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #D0D0D0;
+    }
+
+    .form-input, .form-textarea, .form-select {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 4px;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 0.95vw;
+      padding: 0.7vh 0.8vw;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .form-select {
+      cursor: pointer;
+    }
+
+    .form-select option {
+      background: #181A1E;
+      color: #FFFFFF;
+    }
+
+    .station-presets-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45vw;
+      margin-top: 0.3vh;
+    }
+
+    .station-preset-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 4px;
+      color: #DDE2EC;
+      font-family: var(--font-condensed);
+      font-size: 0.95vw;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 0.7vh 0.6vw;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .station-preset-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .station-preset-btn.active {
+      background: var(--gta-pink);
+      color: #FFFFFF;
+      border-color: var(--gta-pink);
+      box-shadow: 0 0 10px var(--gta-pink-glow);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 5.5vh;
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--gta-pink);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .form-helper {
+      font-family: var(--font-sans);
+      font-size: 0.8vw;
+      color: #A0A5B0;
+      line-height: 1.3;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.3vh 0;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 2.8vw;
+      height: 1.5vw;
+      min-width: 44px;
+      min-height: 24px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(255, 255, 255, 0.2);
+      border-radius: 34px;
+      transition: 0.25s;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: calc(1.5vw - 6px);
+      width: calc(1.5vw - 6px);
+      min-height: 18px;
+      min-width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      border-radius: 50%;
+      transition: 0.25s;
+    }
+
+    input:checked + .slider {
+      background-color: var(--gta-pink);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(calc(1.3vw));
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.8vw;
+      margin-top: 0.6vh;
+      position: sticky;
+      bottom: -1.2vh;
+      background: rgba(18, 20, 24, 0.98);
+      padding: 1.2vh 0 0.4vh;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 5;
+    }
+
+    .btn-save {
+      flex: 1;
+      background: var(--gta-pink);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 4px;
+      font-family: var(--font-condensed);
+      font-size: 1.1vw;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.85vh 0;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(255, 92, 158, 0.4);
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-save:hover {
+      background: #ff478f;
+      transform: translateY(-1px);
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.1);
+      color: #CCCCCC;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+      font-family: var(--font-condensed);
+      font-size: 1.0vw;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.85vh 1vw;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-reset:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    /* Portrait Adaptations */
+    @media (orientation: portrait) {
+      .topic-card {
+        top: 2.5vh;
+        left: 5vw;
+        width: 90vw;
+      }
+      .topic-top-strip {
+        height: 3.5vh;
+        padding: 0 3vw;
+      }
+      .topic-header-title { font-size: 3.2vw; }
+      .topic-live-tag { font-size: 2.6vw; padding: 0.2vh 1.6vw; }
+      .topic-glass-pane { padding: 1.8vh 3.5vw; }
+      .topic-text { font-size: 3.4vw; }
+
+      .radio-hud-container {
+        top: 15vh;
+        right: 5vw;
+        left: 5vw;
+        width: 90vw;
+      }
+      .radio-track-card {
+        flex: 1;
+        width: 100%;
+      }
+      .radio-top-strip { height: 3.4vh; padding: 0 3vw; }
+      .radio-station-title { font-size: 2.8vw; max-width: 45vw; }
+      .radio-status-pill { font-size: 2.3vw; padding: 0.2vh 1.5vw; }
+      .radio-glass-pane { padding: 1.0vh 3vw; gap: 2.5vw; }
+      .radio-album-thumb-wrap {
+        width: 7vh;
+        height: 7vh;
+        min-width: 7vh;
+        min-height: 7vh;
+      }
+      .radio-song-title { font-size: 4.8vw; -webkit-text-stroke: 0.8px rgba(0, 0, 0, 0.85); }
+      .radio-artist-name { font-size: 4.0vw; }
+
+      .nameplate-container {
+        bottom: 4vh;
+        left: 5vw;
+      }
+      .streamer-name { font-size: 8.5vw; }
+      .streamer-subtitle { font-size: 5.5vw; }
+      .gps-bar { width: 45vw; height: 0.6vh; }
+      .gps-pip { width: 2.5vh; height: 2.5vh; }
+      .gps-pip-arrow {
+        border-top: 0.6vh solid transparent;
+        border-bottom: 0.6vh solid transparent;
+        border-left: 0.9vh solid #FFFFFF;
+      }
+
+      .topic-viewer-icon { width: 3.2vw; height: 3.2vw; stroke-width: 2.5; }
+      .topic-viewer-count-num { font-size: 2.8vw; }
+      .topic-live-tag { font-size: 2.4vw; padding: 0.2vh 1.2vw; }
+
+      .settings-trigger-wrap {
+        top: 1.5vh;
+        right: 3vw;
+      }
+      .settings-modal {
+        width: 86vw;
+      }
+      .modal-title { font-size: 3.5vw; }
+      .form-label { font-size: 2.8vw; }
+      .form-input, .form-textarea, .form-select { font-size: 2.8vw; }
+      .form-helper { font-size: 2.4vw; }
+      .btn-save, .btn-reset { font-size: 3.0vw; }
+    }
+  </style>
+</head>
+<body>
+  <div id="overlay-root">
+
+    <!-- 1. Top-Left Current Topic Two-Zone Card -->
+    <div class="topic-card" id="topic-card" style="display: flex;">
+      <div class="topic-top-strip">
+        <div class="topic-header-title">TEMA ACTUAL</div>
+        <div class="topic-top-right-group">
+          <div class="topic-viewer-count-wrap" id="topic-viewer-count-wrap" style="display: flex;">
+            <svg class="topic-viewer-icon" viewBox="3 3 18 18" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="8" r="4.2"></circle>
+              <path d="M4.5 20.5c0-4.14 3.36-7.5 7.5-7.5s7.5 3.36 7.5 7.5"></path>
+            </svg>
+            <span class="topic-viewer-count-num" id="viewer-count-num">1.250</span>
+          </div>
+          <div class="topic-live-tag" id="topic-tag">Chat en Vivo</div>
+        </div>
+      </div>
+      <div class="topic-glass-pane">
+        <div class="topic-text" id="topic-text">Hablando sobre la salida de GTA VI</div>
+      </div>
+    </div>
+
+    <!-- 2. Bottom-Left Host Nameplate (GTA Mission Intro Style) -->
+    <div class="nameplate-container" id="nameplate" style="display: flex;">
+      <div class="streamer-name" id="streamer-name">SoyOscarH</div>
+      <div class="streamer-subtitle" id="streamer-subtitle">Charlando // Vice City</div>
+      <div class="gps-accent-wrap" id="gps-accent-wrap">
+        <div class="gps-bar">
+          <div class="gps-pip">
+            <div class="gps-pip-arrow"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. GTA 6 Radio / Live Spotify "Now Playing" HUD (Top-Right Corner) -->
+    <div class="radio-hud-container" id="radio-hud" style="display: flex;">
+      <div class="radio-track-card">
+        <div class="radio-top-strip">
+          <div class="radio-station-group">
+            <div class="radio-station-title" id="radio-station-title">FLASH FM</div>
+            <div class="radio-strip-eq" id="radio-strip-eq" title="Reproduciendo">
+              <div class="strip-eq-bar"></div>
+              <div class="strip-eq-bar"></div>
+              <div class="strip-eq-bar"></div>
+            </div>
+          </div>
+          <div class="radio-status-pill" id="radio-status-pill">SONANDO</div>
+        </div>
+        <div class="radio-glass-pane">
+          <div class="radio-vinyl-wrapper" id="radio-vinyl-wrapper">
+            <div class="radio-album-thumb-wrap" id="radio-album-wrap">
+              <img class="radio-album-art" id="radio-album-art" alt="Portada del álbum" src="https://elements.meldstudio.co/974a456e7a6744ad85fcc4e8b2315cd9/17qfi4b9zy08bkip/gta6-talking-head.html">
+              <div class="radio-album-placeholder" id="radio-album-placeholder">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="radio-vinyl-disc" id="radio-vinyl-disc" style="background-image: none;">
+              <div class="radio-disc-sheen"></div>
+              <div class="radio-disc-spindle"></div>
+            </div>
+          </div>
+          <div class="radio-text-col">
+            <div class="radio-song-mask" id="radio-song-mask">
+              <div class="radio-song-track static" id="radio-song-track">
+                <span class="ticker-item" id="ticker-item-1">
+                  <span class="radio-song-title" id="radio-song-title">Self Control</span>
+                  <span class="ticker-bullet" id="ticker-bullet-1" style="display: none;">•</span>
+                </span>
+                <span class="ticker-item" id="ticker-item-2" style="display: none;">
+                  <span class="radio-song-title" id="radio-song-title-2">Self Control</span>
+                  <span class="ticker-bullet">•</span>
+                </span>
+              </div>
+            </div>
+            <div class="radio-artist-name" id="radio-artist-name">Laura Branigan</div>
+          </div>
+        </div>
+        <div class="radio-progress-track">
+          <div class="radio-progress-bar" id="radio-progress-bar" style="width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3B. GTA 6 Stream Pop-Up Alert Card (Overlays Radio HUD) -->
+    <div class="alert-hud-container" id="alert-hud">
+      <div class="alert-top-strip">
+        <div class="alert-header-title" id="alert-header-title">NUEVO SUSCRIPTOR</div>
+        <div class="alert-pill-tag" id="alert-pill-tag">NIVEL 1</div>
+      </div>
+      <div class="alert-glass-pane">
+        <div class="alert-user-name" id="alert-user-name">Jason_ViceCity</div>
+        <div class="alert-sub-line" id="alert-sub-line">Respeto +100 // ¡Gracias por suscribirte!</div>
+      </div>
+      <div class="alert-progress-track">
+        <div class="alert-progress-bar" id="alert-progress-bar" style="transition: width 6s linear; width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- 4. Hover-Only Settings Menu (top: 1.5vh; right: 1.5vw) -->
+    <div class="settings-trigger-wrap" id="settings-wrap">
+      <button class="gear-btn" id="gear-btn" title="Ajustes de la pantalla de charla" aria-label="Ajustes">
+        <svg viewBox="0 0 24 24">
+          <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"></path>
+        </svg>
+      </button>
+
+      <div class="settings-modal" id="settings-modal">
+        <div class="modal-header">
+          <div class="modal-title"><span>GTA 6</span> AJUSTES DE INTERFAZ</div>
+          <button class="modal-close-btn" id="modal-close-btn">×</button>
+        </div>
+
+        <!-- SECTION 1 — TOPIC & NAMEPLATE -->
+        <div class="settings-section-divider">TEMA Y NOMBRE</div>
+        <div class="form-group">
+          <label class="form-label" for="input-topic">TEMA ACTUAL</label>
+          <textarea class="form-textarea" id="input-topic" rows="3" placeholder="Escribe el tema..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-tag">ETIQUETA SUPERIOR</label>
+          <input type="text" class="form-input" id="input-tag" placeholder="CHAT EN VIVO">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-name">NOMBRE DEL CREADOR</label>
+          <input type="text" class="form-input" id="input-name" placeholder="b0bbaTV">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-subtitle">SUBTÍTULO</label>
+          <input type="text" class="form-input" id="input-subtitle" placeholder="Charlando // Vice City">
+        </div>
+
+        <!-- SECTION 2 — HUD VISIBILITY -->
+        <div class="settings-section-divider">VISIBILIDAD DE LA INTERFAZ</div>
+        <div class="settings-section-group">
+          <div class="toggle-row">
+            <label class="form-label" for="toggle-topic" style="margin-bottom:0; cursor:pointer;">MOSTRAR TEMA</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-topic" checked="">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <label class="form-label" for="toggle-viewer-count" style="margin-bottom:0; cursor:pointer;">MOSTRAR NÚMERO DE ESPECTADORES</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-viewer-count" checked="">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <label class="form-label" for="toggle-nameplate" style="margin-bottom:0; cursor:pointer;">MOSTRAR NOMBRE</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-nameplate" checked="">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <label class="form-label" for="toggle-radio" style="margin-bottom:0; cursor:pointer;">MOSTRAR RADIO</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-radio" checked="">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <label class="form-label" for="toggle-alerts" style="margin-bottom:0; cursor:pointer;">MOSTRAR ALERTAS EMERGENTES</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-alerts" checked="">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- SECTION 3 — SPOTIFY / GTA RADIO -->
+        <div class="settings-section-divider">SPOTIFY / RADIO GTA</div>
+
+        <div class="toggle-row">
+          <label class="form-label" for="toggle-album-art" style="margin-bottom:0; cursor:pointer;">MOSTRAR PORTADA DEL ÁLBUM</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-album-art" checked="">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">EMISORAS PREDEFINIDAS</label>
+          <div class="station-presets-grid" id="station-presets-grid">
+            <button type="button" class="station-preset-btn active" data-station="FLASH FM">Flash FM</button>
+            <button type="button" class="station-preset-btn" data-station="COCOTEO FM">Cocoteo FM</button>
+            <button type="button" class="station-preset-btn" data-station="BACK COUNTRY RADIO">Back Country Radio</button>
+            <button type="button" class="station-preset-btn" data-station="AFROBANK FM">AfroBank FM</button>
+            <button type="button" class="station-preset-btn" data-station="THE CHAMBER 106.6">The Chamber 106.6</button>
+            <button type="button" class="station-preset-btn" data-station="DIRTY SOUTH CLASSICS">Dirty South Classics</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-custom-station">NOMBRE DE LA EMISORA</label>
+          <input type="text" class="form-input" id="input-custom-station" placeholder="FLASH FM">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-lastfm-user">USUARIO DE LAST.FM</label>
+          <input type="text" class="form-input" id="input-lastfm-user" placeholder="Escribe tu usuario de Last.fm">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-lastfm-key">CLAVE API DE LAST.FM</label>
+          <input type="password" class="form-input" id="input-lastfm-key" placeholder="Escribe la clave API de 32 caracteres">
+          <div class="form-helper">Vincula Spotify en los ajustes de Last.fm y consigue una clave API gratuita en <strong>last.fm/api/account/create</strong>.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">PROBAR ALERTAS</label>
+          <div class="test-alerts-grid">
+            <button type="button" class="btn-test-alert" id="btn-test-follow">Seguidor</button>
+            <button type="button" class="btn-test-alert" id="btn-test-sub">Suscripción</button>
+            <button type="button" class="btn-test-alert" id="btn-test-gift">Regalo</button>
+            <button type="button" class="btn-test-alert" id="btn-test-bits">Bits</button>
+            <button type="button" class="btn-test-alert" id="btn-test-raid">Incursión</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-reset" id="btn-reset">Reiniciar</button>
+          <button class="btn-save" id="btn-save">Guardar y aplicar</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function() {
+      const STORAGE_KEY = 'GTA6_TALKING_HEAD_SETTINGS_V1';
+
+      const DEFAULTS = {
+        topic: '¡Reaccionando a las últimas noticias de GTA 6 y charlando con ustedes!',
+        tag: 'CHAT EN VIVO',
+        streamerName: 'b0bbaTV',
+        subtitle: 'Charlando // Vice City',
+        showTopic: true,
+        showNameplate: true,
+        showViewerCount: true,
+        showRadio: true,
+        showAlbumArt: true,
+        radioStation: 'FLASH FM',
+        customStation: '',
+        lastfmUser: '',
+        lastfmKey: '',
+        enableAlerts: true
+      };
+
+      const PREVIEW_TRACK = {
+        title: 'Self Control',
+        artist: 'Laura Branigan',
+        album: 'Self Control',
+        image: '',
+        nowPlaying: true,
+        duration: 248000, // 04:08
+        elapsed: 75000    // 01:15
+      };
+
+      // Elements
+      const topicCardEl = document.getElementById('topic-card');
+      const topicTextEl = document.getElementById('topic-text');
+      const topicTagEl = document.getElementById('topic-tag');
+      const topicViewerCountWrapEl = document.getElementById('topic-viewer-count-wrap');
+      const streamerNameEl = document.getElementById('streamer-name');
+      const streamerSubtitleEl = document.getElementById('streamer-subtitle');
+      const nameplateContainer = document.getElementById('nameplate');
+      const viewerCountNumEl = document.getElementById('viewer-count-num');
+      const gpsAccentWrapEl = document.getElementById('gps-accent-wrap');
+
+      const radioHudEl = document.getElementById('radio-hud');
+      const radioStationTitleEl = document.getElementById('radio-station-title');
+      const radioStripEqEl = document.getElementById('radio-strip-eq');
+      const radioStatusPillEl = document.getElementById('radio-status-pill');
+      const radioSongMaskEl = document.getElementById('radio-song-mask');
+      const radioSongTrackEl = document.getElementById('radio-song-track');
+      const radioSongTitleEl = document.getElementById('radio-song-title');
+      const tickerBullet1El = document.getElementById('ticker-bullet-1');
+      const tickerItem2El = document.getElementById('ticker-item-2');
+      const radioSongTitle2El = document.getElementById('radio-song-title-2');
+      const radioArtistNameEl = document.getElementById('radio-artist-name');
+      const radioProgressBarEl = document.getElementById('radio-progress-bar');
+      const radioAlbumWrapEl = document.getElementById('radio-album-wrap');
+      const radioAlbumArtEl = document.getElementById('radio-album-art');
+      const radioVinylDiscEl = document.getElementById('radio-vinyl-disc');
+
+      // Alert Elements
+      const alertHudEl = document.getElementById('alert-hud');
+      const alertHeaderTitleEl = document.getElementById('alert-header-title');
+      const alertPillTagEl = document.getElementById('alert-pill-tag');
+      const alertUserNameEl = document.getElementById('alert-user-name');
+      const alertSubLineEl = document.getElementById('alert-sub-line');
+      const alertProgressBarEl = document.getElementById('alert-progress-bar');
+
+      const settingsWrap = document.getElementById('settings-wrap');
+      const gearBtn = document.getElementById('gear-btn');
+      const settingsModal = document.getElementById('settings-modal');
+      const modalCloseBtn = document.getElementById('modal-close-btn');
+
+      const inputTopic = document.getElementById('input-topic');
+      const inputTag = document.getElementById('input-tag');
+      const inputName = document.getElementById('input-name');
+      const inputSubtitle = document.getElementById('input-subtitle');
+      const toggleTopic = document.getElementById('toggle-topic');
+      const toggleNameplate = document.getElementById('toggle-nameplate');
+      const toggleViewerCount = document.getElementById('toggle-viewer-count');
+
+      const toggleRadio = document.getElementById('toggle-radio');
+      const toggleAlbumArt = document.getElementById('toggle-album-art');
+      const stationPresetButtons = document.querySelectorAll('.station-preset-btn');
+      const inputCustomStation = document.getElementById('input-custom-station');
+      const inputLastfmUser = document.getElementById('input-lastfm-user');
+      const inputLastfmKey = document.getElementById('input-lastfm-key');
+
+      const toggleAlerts = document.getElementById('toggle-alerts');
+      const btnTestFollow = document.getElementById('btn-test-follow');
+      const btnTestSub = document.getElementById('btn-test-sub');
+      const btnTestGift = document.getElementById('btn-test-gift');
+      const btnTestBits = document.getElementById('btn-test-bits');
+      const btnTestRaid = document.getElementById('btn-test-raid');
+
+      const btnSave = document.getElementById('btn-save');
+      const btnReset = document.getElementById('btn-reset');
+
+      let currentConfig = { ...DEFAULTS };
+      let currentTrack = { ...PREVIEW_TRACK };
+      let pollTimer = null;
+      let progressTimer = null;
+      let trackStartedAt = Date.now() - 84000;
+      let trackDurationMs = 195000; // 03:15
+      let trackFrozenElapsedMs = 84000;
+      let lastTrackKey = '';
+
+      function updateProgressUI() {
+        if (!radioProgressBarEl) return;
+
+        let elapsed = 0;
+        if (currentTrack.nowPlaying) {
+          elapsed = Math.max(0, Date.now() - trackStartedAt);
+          if (trackDurationMs > 0 && elapsed > trackDurationMs) {
+            elapsed = trackDurationMs;
+          }
+          trackFrozenElapsedMs = elapsed;
+        } else {
+          elapsed = trackFrozenElapsedMs;
+        }
+
+        const duration = trackDurationMs || 180000;
+        const pct = Math.min(100, Math.max(0, (elapsed / duration) * 100));
+
+        radioProgressBarEl.style.width = `${pct.toFixed(1)}%`;
+      }
+
+      function startProgressLoop() {
+        if (progressTimer) clearInterval(progressTimer);
+        updateProgressUI();
+        progressTimer = setInterval(() => {
+          if (currentTrack.nowPlaying) {
+            updateProgressUI();
+          }
+        }, 1000);
+      }
+
+      function loadSettings() {
+        let saved = {};
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            saved = JSON.parse(raw);
+            const traduccionesGuardadas = {"LIVE CHAT":"CHAT EN VIVO","Just Chatting // Vice City":"Charlando // Vice City","Reacting to the latest GTA 6 news & chatting with viewers!":"¡Reaccionando a las últimas noticias de GTA 6 y charlando con ustedes!"};
+          const traducirGuardado = valor => traduccionesGuardadas[valor] ?? valor;
+            for (const key of ['topic', 'tag', 'subtitle']) {
+              if (typeof saved[key] === 'string') saved[key] = traducirGuardado(saved[key]);
+            }
+          }
+        } catch (e) {
+          console.warn('Failed to parse localStorage settings', e);
+        }
+
+        currentConfig = {
+          topic: saved.topic !== undefined ? saved.topic : DEFAULTS.topic,
+          tag: saved.tag !== undefined ? saved.tag : DEFAULTS.tag,
+          streamerName: saved.streamerName !== undefined ? saved.streamerName : DEFAULTS.streamerName,
+          subtitle: saved.subtitle !== undefined ? saved.subtitle : DEFAULTS.subtitle,
+          showTopic: saved.showTopic !== undefined ? saved.showTopic : DEFAULTS.showTopic,
+          showNameplate: saved.showNameplate !== undefined ? saved.showNameplate : DEFAULTS.showNameplate,
+          showViewerCount: saved.showViewerCount !== undefined ? saved.showViewerCount : DEFAULTS.showViewerCount,
+          showRadio: saved.showRadio !== undefined ? saved.showRadio : DEFAULTS.showRadio,
+          showAlbumArt: saved.showAlbumArt !== undefined ? saved.showAlbumArt : DEFAULTS.showAlbumArt,
+          radioStation: saved.radioStation !== undefined ? saved.radioStation : DEFAULTS.radioStation,
+          customStation: saved.customStation !== undefined ? saved.customStation : DEFAULTS.customStation,
+          lastfmUser: saved.lastfmUser !== undefined ? saved.lastfmUser : DEFAULTS.lastfmUser,
+          lastfmKey: saved.lastfmKey !== undefined ? saved.lastfmKey : DEFAULTS.lastfmKey,
+          enableAlerts: saved.enableAlerts !== undefined ? saved.enableAlerts : DEFAULTS.enableAlerts
+        };
+
+        applySettings(currentConfig);
+        populateForm(currentConfig);
+        restartPolling();
+      }
+
+      function applySettings(cfg) {
+        if (topicCardEl) {
+          topicCardEl.style.display = cfg.showTopic !== false ? 'flex' : 'none';
+        }
+        if (topicTextEl) topicTextEl.textContent = cfg.topic;
+        if (topicTagEl) topicTagEl.textContent = cfg.tag;
+        if (streamerNameEl) streamerNameEl.textContent = cfg.streamerName;
+        if (streamerSubtitleEl) streamerSubtitleEl.textContent = cfg.subtitle;
+        if (nameplateContainer) {
+          nameplateContainer.style.display = cfg.showNameplate ? 'flex' : 'none';
+        }
+
+        const showViewers = cfg.showViewerCount !== false;
+        if (topicViewerCountWrapEl) {
+          topicViewerCountWrapEl.style.display = showViewers ? 'flex' : 'none';
+        }
+
+        if (radioHudEl) {
+          radioHudEl.style.display = cfg.showRadio ? 'flex' : 'none';
+        }
+
+        const stationName = (cfg.customStation && cfg.customStation.trim())
+          ? cfg.customStation.trim().toUpperCase()
+          : (cfg.radioStation || 'FLASH FM');
+        if (radioStationTitleEl) {
+          radioStationTitleEl.textContent = stationName;
+        }
+
+        renderTrack(currentTrack);
+      }
+
+      function setActivePresetButton(stationName) {
+        const clean = (stationName || '').trim().toUpperCase();
+        stationPresetButtons.forEach(btn => {
+          if (btn.dataset.station === clean) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+      }
+
+      function populateForm(cfg) {
+        if (inputTopic) inputTopic.value = cfg.topic;
+        if (inputTag) inputTag.value = cfg.tag;
+        if (inputName) inputName.value = cfg.streamerName;
+        if (inputSubtitle) inputSubtitle.value = cfg.subtitle;
+        if (toggleTopic) toggleTopic.checked = cfg.showTopic !== false;
+        if (toggleNameplate) toggleNameplate.checked = cfg.showNameplate;
+        if (toggleViewerCount) toggleViewerCount.checked = cfg.showViewerCount !== false;
+
+        if (toggleRadio) toggleRadio.checked = cfg.showRadio;
+        if (toggleAlbumArt) toggleAlbumArt.checked = cfg.showAlbumArt !== false;
+        if (toggleAlerts) toggleAlerts.checked = cfg.enableAlerts !== false;
+
+        const effectiveStation = (cfg.customStation && cfg.customStation.trim())
+          ? cfg.customStation.trim().toUpperCase()
+          : (cfg.radioStation || 'FLASH FM');
+
+        if (inputCustomStation) inputCustomStation.value = effectiveStation;
+        setActivePresetButton(effectiveStation);
+
+        if (inputLastfmUser) inputLastfmUser.value = cfg.lastfmUser || '';
+        if (inputLastfmKey) inputLastfmKey.value = cfg.lastfmKey || '';
+      }
+
+      function saveSettings() {
+        const chosenStation = (inputCustomStation.value.trim() || 'FLASH FM').toUpperCase();
+        currentConfig = {
+          topic: inputTopic.value.trim() || DEFAULTS.topic,
+          tag: inputTag.value.trim() || DEFAULTS.tag,
+          streamerName: inputName.value.trim() || DEFAULTS.streamerName,
+          subtitle: inputSubtitle.value.trim() || DEFAULTS.subtitle,
+          showTopic: toggleTopic.checked,
+          showNameplate: toggleNameplate.checked,
+          showViewerCount: toggleViewerCount.checked,
+          showRadio: toggleRadio.checked,
+          showAlbumArt: toggleAlbumArt.checked,
+          radioStation: chosenStation,
+          customStation: chosenStation,
+          lastfmUser: inputLastfmUser.value.trim(),
+          lastfmKey: inputLastfmKey.value.trim(),
+          enableAlerts: toggleAlerts.checked
+        };
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(currentConfig));
+        } catch (e) {
+          console.error('Failed to save to localStorage', e);
+        }
+
+        lastTrackKey = ''; // Force immediate track update
+        applySettings(currentConfig);
+        restartPolling();
+        closeModal();
+      }
+
+      function resetSettings() {
+        populateForm(DEFAULTS);
+      }
+
+      function updateTitleMarquee() {
+        if (!radioSongTitleEl || !radioSongMaskEl || !radioSongTrackEl) return;
+
+        // Reset to natural single-item static measuring mode
+        radioSongTrackEl.classList.remove('scrolling');
+        radioSongTrackEl.classList.add('static');
+        radioSongMaskEl.classList.remove('faded');
+        if (tickerBullet1El) tickerBullet1El.style.display = 'none';
+        if (tickerItem2El) tickerItem2El.style.display = 'none';
+
+        // Force synchronous reflow to read natural dimensions accurately
+        const containerWidth = radioSongMaskEl.clientWidth;
+        const textWidth = radioSongTitleEl.scrollWidth;
+
+        // If title text overflows container width
+        if (textWidth > containerWidth + 2) {
+          // Prepare seamless duplicate for continuous ticker
+          if (radioSongTitle2El) {
+            radioSongTitle2El.textContent = radioSongTitleEl.textContent;
+          }
+          if (tickerBullet1El) tickerBullet1El.style.display = 'inline-block';
+          if (tickerItem2El) tickerItem2El.style.display = 'inline-flex';
+
+          radioSongMaskEl.classList.add('faded');
+          radioSongTrackEl.classList.remove('static');
+          radioSongTrackEl.classList.add('scrolling');
+        } else {
+          // Keep short titles static with no duplicate or edge fade
+          radioSongMaskEl.classList.remove('faded');
+          radioSongTrackEl.classList.remove('scrolling');
+          radioSongTrackEl.classList.add('static');
+        }
+      }
+
+      async function fetchTrackDuration(artist, trackName, apiKey) {
+        if (!artist || !trackName || !apiKey) return 180000;
+        const infoUrl = `https://ws.audioscrobbler.com/2.0/?method=track.getInfo&api_key=${encodeURIComponent(apiKey)}&artist=${encodeURIComponent(artist)}&track=${encodeURIComponent(trackName)}&format=json`;
+        try {
+          const res = await fetch(infoUrl);
+          if (!res.ok) return 180000;
+          const data = await res.json();
+          const durMs = parseInt(data?.track?.duration, 10);
+          if (!isNaN(durMs) && durMs > 0) {
+            return durMs;
+          }
+        } catch (e) {
+          console.warn('Failed to fetch track duration:', e);
+        }
+        return 180000; // default 03:00 if unlisted / zero
+      }
+
+      function renderTrack(track) {
+        currentTrack = track;
+        const songName = track.title || 'Sin canción';
+        const artistName = track.artist || 'Artista desconocido';
+        const trackKey = `${artistName} - ${songName}`;
+
+        // Only rebuild or touch the song title DOM and ticker animation when track actually changes
+        if (trackKey !== lastTrackKey) {
+          lastTrackKey = trackKey;
+          if (radioSongTitleEl) {
+            radioSongTitleEl.textContent = songName;
+          }
+          if (radioArtistNameEl) {
+            radioArtistNameEl.textContent = artistName;
+          }
+          updateTitleMarquee();
+
+          trackDurationMs = track.duration || 180000;
+          if (track.elapsed !== undefined) {
+            trackStartedAt = Date.now() - track.elapsed;
+            trackFrozenElapsedMs = track.elapsed;
+          } else {
+            // When a new song starts playing, start at 5 seconds
+            trackStartedAt = Date.now() - 5000;
+            trackFrozenElapsedMs = 5000;
+          }
+        } else if (track.duration && track.duration !== trackDurationMs) {
+          trackDurationMs = track.duration;
+        }
+
+        const isPlaying = !!track.nowPlaying;
+        if (radioStatusPillEl) {
+          radioStatusPillEl.textContent = isPlaying ? 'SONANDO' : 'EN PAUSA';
+        }
+
+        if (radioStripEqEl) {
+          if (isPlaying) {
+            radioStripEqEl.classList.remove('paused');
+          } else {
+            radioStripEqEl.classList.add('paused');
+          }
+        }
+
+        if (radioVinylDiscEl) {
+          if (isPlaying) {
+            radioVinylDiscEl.classList.remove('paused');
+          } else {
+            radioVinylDiscEl.classList.add('paused');
+          }
+        }
+
+        const canShowCover = currentConfig.showAlbumArt !== false && !!track.image;
+        if (canShowCover) {
+          if (radioAlbumArtEl.src !== track.image) {
+            radioAlbumArtEl.src = track.image;
+          }
+          radioAlbumArtEl.classList.add('visible');
+          if (radioAlbumWrapEl) radioAlbumWrapEl.classList.add('has-art');
+
+          if (radioVinylDiscEl) {
+            radioVinylDiscEl.style.backgroundImage = `url("${track.image}")`;
+          }
+        } else {
+          radioAlbumArtEl.src = '';
+          radioAlbumArtEl.classList.remove('visible');
+          if (radioAlbumWrapEl) radioAlbumWrapEl.classList.remove('has-art');
+
+          if (radioVinylDiscEl) {
+            radioVinylDiscEl.style.backgroundImage = 'none';
+          }
+        }
+
+        startProgressLoop();
+      }
+
+      async function fetchLastFmTrack() {
+        const user = currentConfig.lastfmUser?.trim();
+        const key = currentConfig.lastfmKey?.trim();
+
+        if (!user || !key) {
+          renderTrack(PREVIEW_TRACK);
+          return;
+        }
+
+        const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(user)}&api_key=${encodeURIComponent(key)}&format=json&limit=2&_t=${Date.now()}`;
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          
+          // Flexible extraction whether track is an array or single object
+          const rawTracks = data?.recenttracks?.track;
+          const track = Array.isArray(rawTracks) ? rawTracks[0] : rawTracks;
+          if (!track || !track.name) {
+            renderTrack({ ...PREVIEW_TRACK, nowPlaying: false });
+            return;
+          }
+
+          const isNowPlaying = track?.['@attr']?.nowplaying === 'true';
+
+          // Robust largest image fallback
+          let imgUrl = '';
+          if (Array.isArray(track.image) && track.image.length > 0) {
+            imgUrl = track.image[3]?.['#text'] 
+                  || track.image[2]?.['#text'] 
+                  || track.image[1]?.['#text'] 
+                  || track.image[track.image.length - 1]?.['#text'] 
+                  || '';
+          }
+
+          const trackTitle = track.name || 'Canción desconocida';
+          const artistName = track.artist?.['#text'] || track.artist?.name || 'Artista desconocido';
+          const albumName = track.album?.['#text'] || trackTitle || 'Álbum';
+          const newTrackKey = `${artistName} - ${trackTitle}`;
+
+          // Only lookup duration on fresh new tracks
+          let durMs = trackDurationMs;
+          if (newTrackKey !== lastTrackKey) {
+            durMs = await fetchTrackDuration(artistName, trackTitle, key);
+          }
+
+          renderTrack({
+            title: trackTitle,
+            artist: artistName,
+            album: albumName,
+            image: imgUrl,
+            nowPlaying: isNowPlaying,
+            duration: durMs
+          });
+        } catch (err) {
+          console.warn('Last.fm fetch error:', err);
+          renderTrack(PREVIEW_TRACK);
+        }
+      }
+
+      function restartPolling() {
+        if (pollTimer) clearInterval(pollTimer);
+        fetchLastFmTrack();
+        pollTimer = setInterval(fetchLastFmTrack, 8000);
+      }
+
+      function openModal() {
+        settingsModal.classList.add('open');
+        settingsWrap.classList.add('active');
+      }
+
+      function closeModal() {
+        settingsModal.classList.remove('open');
+        settingsWrap.classList.remove('active');
+      }
+
+      // Station preset pills click handlers
+      stationPresetButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const station = btn.dataset.station;
+          setActivePresetButton(station);
+          if (inputCustomStation) {
+            inputCustomStation.value = station;
+          }
+          if (radioStationTitleEl) {
+            radioStationTitleEl.textContent = station;
+          }
+          currentConfig.radioStation = station;
+          currentConfig.customStation = station;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(currentConfig));
+          } catch (err) {
+            console.warn('Failed to save station preset to localStorage:', err);
+          }
+        });
+      });
+
+      // Custom station input listener
+      if (inputCustomStation) {
+        inputCustomStation.addEventListener('input', () => {
+          const val = inputCustomStation.value.trim().toUpperCase();
+          setActivePresetButton(val);
+          if (radioStationTitleEl && val) {
+            radioStationTitleEl.textContent = val;
+          }
+        });
+      }
+
+      // Alert Queue System
+      const alertQueue = [];
+      let isAlertActive = false;
+      let alertTimeout = null;
+
+      function queueAlert(alertData) {
+        if (currentConfig.enableAlerts === false) return;
+        alertQueue.push(alertData);
+        if (!isAlertActive) {
+          processNextAlert();
+        }
+      }
+
+      function processNextAlert() {
+        if (alertQueue.length === 0) {
+          isAlertActive = false;
+          return;
+        }
+
+        isAlertActive = true;
+        const current = alertQueue.shift();
+
+        if (alertHeaderTitleEl) alertHeaderTitleEl.textContent = current.headerTitle || 'NUEVA ALERTA';
+        if (alertPillTagEl) alertPillTagEl.textContent = current.pillTag || '+1';
+        if (alertUserNameEl) alertUserNameEl.textContent = current.username || 'Anónimo';
+        if (alertSubLineEl) alertSubLineEl.textContent = current.subLine || 'Te damos la bienvenida a Vice City';
+
+        // Reset progress bar animation
+        if (alertProgressBarEl) {
+          alertProgressBarEl.style.transition = 'none';
+          alertProgressBarEl.style.width = '100%';
+        }
+
+        // Show alert overlay
+        if (alertHudEl) {
+          alertHudEl.classList.add('active');
+        }
+
+        // Force reflow and start 6s progress countdown
+        if (alertProgressBarEl) {
+          alertProgressBarEl.offsetHeight; // trigger reflow
+          alertProgressBarEl.style.transition = 'width 6s linear';
+          alertProgressBarEl.style.width = '0%';
+        }
+
+        if (alertTimeout) clearTimeout(alertTimeout);
+        alertTimeout = setTimeout(() => {
+          if (alertHudEl) {
+            alertHudEl.classList.remove('active');
+          }
+          // Allow slide-out transition to complete before showing next alert
+          setTimeout(() => {
+            processNextAlert();
+          }, 400);
+        }, 6000);
+      }
+
+      // Multi-Platform Viewer Count Telemetry
+      const platformViewers = {};
+      let totalLiveViewers = null; // null represents offline / no active stream telemetry yet
+
+      function formatViewerCount(num) {
+        return Number(num).toLocaleString('es-CO');
+      }
+
+      function updateViewerCountDisplay() {
+        if (!viewerCountNumEl) return;
+        if (totalLiveViewers === null) {
+          // Offline preview placeholder
+          viewerCountNumEl.textContent = '1.250';
+        } else {
+          viewerCountNumEl.textContent = formatViewerCount(totalLiveViewers);
+        }
+      }
+
+      // Firehose live stream events
+      try {
+        if (typeof Firehose !== 'undefined') {
+          const firehose = new Firehose();
+          const getUserName = (user) => (user && (user.displayname || user.username)) ? (user.displayname || user.username) : 'Alguien';
+
+          // Live multi-platform viewer counts (Twitch, Kick, YouTube, TikTok, X, etc.)
+          firehose.on('viewer_count', (event) => {
+            if (event && event.streamer && typeof event.count === 'number') {
+              const platformKey = event.streamer.UPID || event.streamer.platform || 'STREAM';
+              platformViewers[platformKey] = Math.max(0, event.count);
+
+              let sum = 0;
+              for (const key in platformViewers) {
+                sum += platformViewers[key];
+              }
+              totalLiveViewers = sum;
+              updateViewerCountDisplay();
+            } else if (event && typeof event.count === 'number') {
+              totalLiveViewers = Math.max(0, event.count);
+              updateViewerCountDisplay();
+            }
+          });
+
+          // Detect stream status changes
+          firehose.on('stream_status', (event) => {
+            if (event && event.is_live === false) {
+              if (event.streamer) {
+                const platformKey = event.streamer.UPID || event.streamer.platform || 'STREAM';
+                delete platformViewers[platformKey];
+              }
+              const remainingKeys = Object.keys(platformViewers);
+              if (remainingKeys.length === 0) {
+                totalLiveViewers = null; // revert to offline preview placeholder (1,250)
+              } else {
+                let sum = 0;
+                for (const key in platformViewers) {
+                  sum += platformViewers[key];
+                }
+                totalLiveViewers = sum;
+              }
+              updateViewerCountDisplay();
+            }
+          });
+
+          firehose.on('follow', (event) => {
+            const name = getUserName(event.follower);
+            queueAlert({
+              headerTitle: 'NUEVO SEGUIDOR',
+              pillTag: '+1',
+              username: name,
+              subLine: 'Te damos la bienvenida a Vice City'
+            });
+          });
+
+          firehose.on('sub', (event) => {
+            const name = getUserName(event.subscriber);
+            const tierText = event.sub_level ? `NIVEL ${event.sub_level}` : 'NIVEL 1';
+            const streakText = (event.months_streak && event.months_streak > 1)
+              ? `Respeto +100 // ¡${event.months_streak} meses de racha!`
+              : 'Respeto +100 // ¡Gracias por suscribirte!';
+
+            queueAlert({
+              headerTitle: 'NUEVO SUSCRIPTOR',
+              pillTag: tierText,
+              username: name,
+              subLine: streakText
+            });
+          });
+
+          firehose.on('gifts', (event) => {
+            const gifterName = event.anonymous ? 'Persona anónima' : getUserName(event.gifter);
+            const count = event.count || 5;
+            queueAlert({
+              headerTitle: 'SUSCRIPCIONES REGALADAS',
+              pillTag: `+${count} REGALADAS`,
+              username: gifterName,
+              subLine: '¡Compartiendo el cariño de Vice City!'
+            });
+          });
+
+          // Bits / Cheer / Super Chats attached to chat
+          firehose.on('chat', (event) => {
+            if (event.donations && event.donations.length > 0) {
+              const name = getUserName(event.sender);
+              let totalBits = 0;
+              let donationLabel = '';
+
+              event.donations.forEach(d => {
+                if (d.type === 'TWITCH_BITS') {
+                  totalBits += (d.amount || 0);
+                } else if (!donationLabel && d.amount) {
+                  donationLabel = `${d.amount} ${d.name || d.currency || 'PROPINA'}`.toUpperCase();
+                }
+              });
+
+              const pillTag = totalBits > 0 ? `${totalBits} BITS` : (donationLabel || 'APOYO');
+              queueAlert({
+                headerTitle: 'BITS RECIBIDOS',
+                pillTag: pillTag,
+                username: name,
+                subLine: '¡Haciendo llover dinero en Vice City!'
+              });
+            }
+          });
+
+          // Merch store or direct FourthWall purchases/tips
+          firehose.on('purchase', (event) => {
+            const name = getUserName(event.purchaser);
+            queueAlert({
+              headerTitle: 'BITS RECIBIDOS',
+              pillTag: 'PROPINA DE LA TIENDA',
+              username: name,
+              subLine: '¡Haciendo llover dinero en Vice City!'
+            });
+          });
+
+          firehose.on('raid', (event) => {
+            const name = getUserName(event.host);
+            const viewers = event.viewers ? `${event.viewers} ESPECTADORES` : '45 ESPECTADORES';
+            queueAlert({
+              headerTitle: 'INCURSIÓN ENTRANTE',
+              pillTag: viewers,
+              username: name,
+              subLine: '¡Tomando el control de la transmisión!'
+            });
+          });
+        }
+      } catch (err) {
+        console.warn('Firehose initialization warning:', err);
+      }
+
+      // Settings modal test alert buttons
+      if (btnTestFollow) {
+        btnTestFollow.addEventListener('click', (e) => {
+          e.stopPropagation();
+          queueAlert({
+            headerTitle: 'NUEVO SEGUIDOR',
+            pillTag: '+1',
+            username: 'Lucia_Caminos',
+            subLine: 'Te damos la bienvenida a Vice City'
+          });
+        });
+      }
+
+      if (btnTestSub) {
+        btnTestSub.addEventListener('click', (e) => {
+          e.stopPropagation();
+          queueAlert({
+            headerTitle: 'NUEVO SUSCRIPTOR',
+            pillTag: 'NIVEL 1',
+            username: 'Jason_ViceCity',
+            subLine: 'Respeto +100 // ¡Gracias por suscribirte!'
+          });
+        });
+      }
+
+      if (btnTestGift) {
+        btnTestGift.addEventListener('click', (e) => {
+          e.stopPropagation();
+          queueAlert({
+            headerTitle: 'SUSCRIPCIONES REGALADAS',
+            pillTag: '+5 REGALADAS',
+            username: 'ViceCityKingpin',
+            subLine: '¡Compartiendo el cariño de Vice City!'
+          });
+        });
+      }
+
+      if (btnTestBits) {
+        btnTestBits.addEventListener('click', (e) => {
+          e.stopPropagation();
+          queueAlert({
+            headerTitle: 'BITS RECIBIDOS',
+            pillTag: '500 BITS',
+            username: 'MalibuClubVIP',
+            subLine: '¡Haciendo llover dinero en Vice City!'
+          });
+        });
+      }
+
+      if (btnTestRaid) {
+        btnTestRaid.addEventListener('click', (e) => {
+          e.stopPropagation();
+          queueAlert({
+            headerTitle: 'INCURSIÓN ENTRANTE',
+            pillTag: '45 ESPECTADORES',
+            username: 'TommyVercetti_Official',
+            subLine: '¡Tomando el control de la transmisión!'
+          });
+        });
+      }
+
+      gearBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (settingsModal.classList.contains('open')) {
+          closeModal();
+        } else {
+          openModal();
+        }
+      });
+
+      modalCloseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeModal();
+      });
+
+      btnSave.addEventListener('click', (e) => {
+        e.stopPropagation();
+        saveSettings();
+      });
+
+      btnReset.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetSettings();
+      });
+
+      // Immediate live toggle response and localStorage persistence
+      if (toggleViewerCount) {
+        toggleViewerCount.addEventListener('change', () => {
+          currentConfig.showViewerCount = toggleViewerCount.checked;
+          if (topicViewerCountWrapEl) {
+            topicViewerCountWrapEl.style.display = toggleViewerCount.checked ? 'flex' : 'none';
+          }
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(currentConfig));
+          } catch (e) {
+            console.error('Failed to save to localStorage', e);
+          }
+        });
+      }
+
+      if (toggleTopic) {
+        toggleTopic.addEventListener('change', () => {
+          currentConfig.showTopic = toggleTopic.checked;
+          if (topicCardEl) {
+            topicCardEl.style.display = toggleTopic.checked ? 'flex' : 'none';
+          }
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(currentConfig));
+          } catch (e) {
+            console.error('Failed to save to localStorage', e);
+          }
+        });
+      }
+
+      if (toggleNameplate) {
+        toggleNameplate.addEventListener('change', () => {
+          currentConfig.showNameplate = toggleNameplate.checked;
+          if (nameplateContainer) {
+            nameplateContainer.style.display = toggleNameplate.checked ? 'flex' : 'none';
+          }
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(currentConfig));
+          } catch (e) {
+            console.error('Failed to save to localStorage', e);
+          }
+        });
+      }
+
+      if (toggleRadio) {
+        toggleRadio.addEventListener('change', () => {
+          currentConfig.showRadio = toggleRadio.checked;
+          if (radioHudEl) {
+            radioHudEl.style.display = toggleRadio.checked ? 'flex' : 'none';
+          }
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(currentConfig));
+          } catch (e) {
+            console.error('Failed to save to localStorage', e);
+          }
+        });
+      }
+
+      if (toggleAlerts) {
+        toggleAlerts.addEventListener('change', () => {
+          currentConfig.enableAlerts = toggleAlerts.checked;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(currentConfig));
+          } catch (e) {
+            console.error('Failed to save to localStorage', e);
+          }
+        });
+      }
+
+      // Synchronize across tabs or multiple instances
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY) {
+          loadSettings();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        updateTitleMarquee();
+      });
+
+      // Expose diagnostic state for eval
+      window.__gtaTalkingHead = {
+        loadSettings,
+        applySettings,
+        saveSettings,
+        renderTrack,
+        fetchLastFmTrack,
+        updateTitleMarquee,
+        queueAlert,
+        getAlertQueue: () => alertQueue,
+        isAlertActive: () => isAlertActive
+      };
+
+      // Initial load
+      loadSettings();
+    })();
+  </script>
+
+</body></html>
